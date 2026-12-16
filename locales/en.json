@@ -1025,6 +1025,29 @@
     "timeline": "Timeline",
     "allAuthors": "All authors",
     "allEpisodes": "All episodes",
-    "allActions": "All actions"
+    "allActions": "All actions",
+    "share": {
+      "button": "Work together",
+      "title": "Sharing the room",
+      "syncTitle": "On separate computers (recommended)",
+      "syncBody": "Sync this folder between your two computers with Syncthing (free, open source, no cloud) or Nextcloud. You keep writing offline; it syncs when you reconnect.",
+      "syncNote": "Each computer writes its own ledger file and beat card files; if you both change the same scene at once, the room catches it and opens the merge screen.",
+      "lanTitle": "On the same network (home, studio)",
+      "lanBody": "Argiş opens this address in their browser; locks and saves show up instantly. Nothing to install.",
+      "noLan": "This computer doesn't seem to be on a network right now."
+    },
+    "sync": {
+      "banner": "Your sync tool left {n} conflict copies: both computers changed the same file before syncing. Nothing is lost.",
+      "merge": "Open and merge",
+      "drop": "Delete copy",
+      "confirmDrop": "Delete this conflict copy? The main file stays.",
+      "kind": {
+        "scene": "Scene",
+        "beat": "Beat card",
+        "bible": "Series Bible",
+        "other": "File"
+      },
+      "copyBy": "Sync copy ({name})"
+    }
   }
 }

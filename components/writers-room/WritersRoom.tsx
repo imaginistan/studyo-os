@@ -36,7 +36,8 @@ export default function WritersRoom({ project, onClose }: { project: Project | n
   const [error, setError] = useState<string | null>(null);
   const [tab, setTab] = useState<Tab>("pano");
   const [me, setMe] = useState<string>("");
-  const [open, setOpen] = useState<{ episode: number; scene: number } | null>(null);
+  const [open, setOpen] = useState<{ episode: number; scene: number; conflictFile?: string } | null>(null);
+  const [shareOpen, setShareOpen] = useState(false);
   const [dirty, setDirty] = useState(false);
 
   useEffect(() => setMe(localStorage.getItem(LS_WRITER) ?? ""), []);
@@ -90,8 +91,8 @@ export default function WritersRoom({ project, onClose }: { project: Project | n
     [project, me, t],
   );
 
-  const openScene = (episode: number, scene: number) => {
-    setOpen({ episode, scene });
+  const openScene = (episode: number, scene: number, conflictFile?: string) => {
+    setOpen({ episode, scene, conflictFile });
     setTab("sahneler");
   };
 
@@ -119,6 +120,14 @@ export default function WritersRoom({ project, onClose }: { project: Project | n
             ))}
           </nav>
           <div className="ml-auto flex items-center gap-2">
+            {data && (
+              <div className="relative">
+                <button onClick={() => setShareOpen((o) => !o)} aria-expanded={shareOpen} className="rounded-md border border-line px-2.5 py-1 text-sm text-ink-muted hover:text-ink">
+                  {t("share.button")}
+                </button>
+                {shareOpen && project && <SharePanel lanUrls={data.lanUrls} folder={`data/yazi-odasi/${project.id}/`} onClose={() => setShareOpen(false)} />}
+              </div>
+            )}
             <span className="text-xs text-ink-muted">{t("iAm")}</span>
             <div className="flex rounded-md border border-line p-0.5">
               {writers.map((w) => (
@@ -139,6 +148,17 @@ export default function WritersRoom({ project, onClose }: { project: Project | n
 
         {error && <p className="border-b border-danger/40 bg-danger/10 px-4 py-2 text-sm text-danger">{error}</p>}
         {!project && <p className="p-8 font-serif text-lg italic text-ink-muted">{t("noProject")}</p>}
+        {project && data && data.conflicts.length > 0 && (
+          <ConflictBanner
+            conflicts={data.conflicts}
+            onOpenScene={(c) => openScene(c.episode!, c.scene!, c.file)}
+            onDrop={async (file) => {
+              if (!window.confirm(t("sync.confirmDrop"))) return;
+              await post({ action: "drop_conflict", file }).catch((e) => setError(e.message));
+              load();
+            }}
+          />
+        )}
         {project && data && !me && (
           <div className="border-b border-ochre/40 bg-ochre/10 px-4 py-2 text-sm text-ink">{t("pickWriter")}</div>
         )}
@@ -149,7 +169,8 @@ export default function WritersRoom({ project, onClose }: { project: Project | n
             {tab === "sahneler" &&
               (open ? (
                 <SceneEditor
-                  key={`${open.episode}_${open.scene}`}
+                  key={`${open.episode}_${open.scene}_${open.conflictFile ?? ""}`}
+                  conflictFile={open.conflictFile}
                   projectId={project.id}
                   episode={open.episode}
                   scene={open.scene}
@@ -178,3 +199,63 @@ export default function WritersRoom({ project, onClose }: { project: Project | n
 }
 
 export type Post = <T>(payload: Record<string, unknown>) => Promise<T>;
+
+function SharePanel({ lanUrls, folder, onClose }: { lanUrls: string[]; folder: string; onClose: () => void }) {
+  const t = useTranslations("writersRoom");
+  return (
+    <div className="absolute right-0 top-full z-30 mt-2 w-[380px] space-y-3 rounded-lg border border-line bg-panel p-4 text-sm shadow-2xl shadow-black/60">
+      <div className="flex items-baseline justify-between">
+        <h3 className="font-serif text-lg">{t("share.title")}</h3>
+        <button onClick={onClose} className="text-xs text-ink-muted hover:text-ink">{t("close")}</button>
+      </div>
+      <section>
+        <p className="font-medium">{t("share.syncTitle")}</p>
+        <p className="mt-1 text-xs text-ink-muted">{t("share.syncBody")}</p>
+        <code className="mt-1.5 block break-all rounded bg-bg px-2 py-1 text-xs">{folder}</code>
+        <p className="mt-1 text-xs text-ink-muted">{t("share.syncNote")}</p>
+      </section>
+      <section className="border-t border-line pt-3">
+        <p className="font-medium">{t("share.lanTitle")}</p>
+        <p className="mt-1 text-xs text-ink-muted">{t("share.lanBody")}</p>
+        {lanUrls.length ? (
+          lanUrls.map((u) => (
+            <code key={u} className="mt-1.5 block select-all rounded bg-bg px-2 py-1 text-xs">{u}</code>
+          ))
+        ) : (
+          <p className="mt-1 text-xs italic text-ink-muted">{t("share.noLan")}</p>
+        )}
+      </section>
+    </div>
+  );
+}
+
+function ConflictBanner({
+  conflicts,
+  onOpenScene,
+  onDrop,
+}: {
+  conflicts: Overview["conflicts"];
+  onOpenScene: (c: Overview["conflicts"][number]) => void;
+  onDrop: (file: string) => void;
+}) {
+  const t = useTranslations("writersRoom");
+  return (
+    <div className="space-y-1.5 border-b border-ochre/40 bg-ochre/10 px-4 py-2 text-sm">
+      <p>{t("sync.banner", { n: conflicts.length })}</p>
+      <ul className="space-y-1">
+        {conflicts.map((c) => (
+          <li key={c.file} className="flex flex-wrap items-center gap-2 text-xs">
+            <span className="text-ink">
+              {c.kind === "scene" ? t("episodeSceneN", { e: c.episode!, s: c.scene! }) : t(`sync.kind.${c.kind}`)}
+            </span>
+            <code className="truncate text-ink-muted">{c.file}</code>
+            {c.kind === "scene" ? (
+              <button onClick={() => onOpenScene(c)} className="rounded border border-ochre/60 px-2 py-0.5">{t("sync.merge")}</button>
+            ) : null}
+            <button onClick={() => onDrop(c.file)} className="rounded border border-line px-2 py-0.5 text-ink-muted">{t("sync.drop")}</button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}

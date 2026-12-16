@@ -12,6 +12,8 @@ import { applyBeatOp, listBeats } from "./beats";
 import { listContributions, summarize, ACTION_TYPES } from "./contributions";
 import { runContinuity, scheduleContinuity } from "./continuity";
 import { ConflictError, addNote, createScene, lease, listScenes, readScene, resolveNote, saveScene, setStatus, patchContinuity, LEASE_MS } from "./scenes";
+import { dropConflict, findConflicts } from "./sync";
+import { lanUrls } from "./device";
 import { BIBLE_TEMPLATE, readBible, readConfig, roomDir, serial, writeBible, writeConfig } from "./store";
 
 export function projectOf(projectId: string) {
@@ -31,6 +33,8 @@ export function overview(projectId: string) {
     scenes: listScenes(projectId),
     beats: listBeats(projectId),
     leaseMs: LEASE_MS,
+    conflicts: findConflicts(projectId),
+    lanUrls: lanUrls(),
     actionTypes: ACTION_TYPES,
   };
 }
@@ -82,6 +86,7 @@ const Action = z.discriminatedUnion("action", [
   z.object({ action: z.literal("resolve"), author, episode: ep, scene: sc, noteId: z.string(), accept: z.boolean() }),
   z.object({ action: z.literal("status"), author, episode: ep, scene: sc, status: z.enum(["taslak", "cila", "onayli"]), owner: z.string().max(30).optional() }),
   z.object({ action: z.literal("check"), author, episode: ep, scene: sc }),
+  z.object({ action: z.literal("drop_conflict"), author, file: z.string().min(3).max(400) }),
   z.object({
     action: z.literal("beat"),
     author,
@@ -152,6 +157,10 @@ export async function act(projectId: string, raw: unknown) {
     }
     case "beat":
       return { beats: await applyBeatOp(projectId, a.author, a.op) };
+    case "drop_conflict":
+      await serial(projectId, () => dropConflict(projectId, a.file));
+      emit({ type: "writers_room", projectId, what: "config", by: a.author });
+      return { ok: true };
   }
 }
 

@@ -1025,6 +1025,29 @@
     "timeline": "Zaman akışı",
     "allAuthors": "Tüm yazarlar",
     "allEpisodes": "Tüm bölümler",
-    "allActions": "Tüm işlemler"
+    "allActions": "Tüm işlemler",
+    "share": {
+      "button": "Birlikte çalış",
+      "title": "Odayı paylaş",
+      "syncTitle": "Ayrı bilgisayarlarda (önerilen)",
+      "syncBody": "Bu klasörü Syncthing (ücretsiz, açık kaynak, bulutsuz) ya da Nextcloud ile ikinizin bilgisayarı arasında eşitleyin. İnternet kesilse de yazarsınız; bağlantı gelince eşitlenir.",
+      "syncNote": "Her bilgisayar katkı defterine ve beat kartlarına kendi dosyasından yazar; aynı sahneyi aynı anda değiştirirseniz Yazı Odası çakışmayı yakalar ve birleştirme ekranını açar.",
+      "lanTitle": "Aynı ağdaysanız (ev, atölye)",
+      "lanBody": "Argiş kendi tarayıcısında bu adresi açsın; kilitler ve kayıtlar anında görünür. Kurulum gerekmez.",
+      "noLan": "Bu bilgisayar şu an bir ağa bağlı görünmüyor."
+    },
+    "sync": {
+      "banner": "Eşitleme aracı {n} çakışma kopyası bıraktı: iki bilgisayar aynı dosyayı eşitleme bitmeden değiştirmiş. Hiçbir şey kaybolmadı.",
+      "merge": "Aç ve birleştir",
+      "drop": "Kopyayı sil",
+      "confirmDrop": "Çakışma kopyası silinsin mi? Asıl dosya yerinde kalır.",
+      "kind": {
+        "scene": "Sahne",
+        "beat": "Beat kartı",
+        "bible": "Dizi İncili",
+        "other": "Dosya"
+      },
+      "copyBy": "Eşitleme kopyası ({name})"
+    }
   }
 }

@@ -76,6 +76,15 @@ export interface Overview {
   scenes: SceneSummary[];
   beats: BeatCard[];
   leaseMs: number;
+  conflicts: SyncConflict[];
+  lanUrls: string[];
+}
+export interface SyncConflict {
+  file: string;
+  kind: "scene" | "beat" | "bible" | "other";
+  episode?: number;
+  scene?: number;
+  modifiedAt: string;
 }
 export interface Contribution {
   id: string;

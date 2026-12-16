@@ -25,6 +25,7 @@ export default function SceneEditor({
   post,
   onBack,
   onDirty,
+  conflictFile,
 }: {
   projectId: string;
   episode: number;
@@ -35,6 +36,8 @@ export default function SceneEditor({
   post: Post;
   onBack: () => void;
   onDirty: (d: boolean) => void;
+  /** Eşitleme aracının bıraktığı çakışma kopyası: açılınca birleştirme ekranı gelir */
+  conflictFile?: string;
 }) {
   const t = useTranslations("writersRoom");
   const locale = useLocale();
@@ -55,6 +58,7 @@ export default function SceneEditor({
   const [noteAt, setNoteAt] = useState<number | null>(null);
   const [note, setNote] = useState<{ kind: NoteKind; text: string; suggestion: string }>({ kind: "yorum", text: "", suggestion: "" });
   const taRef = useRef<HTMLTextAreaElement>(null);
+  const [syncCopy, setSyncCopy] = useState<{ file: string; scene: Scene } | null>(null);
   const blockedRef = useRef(false);
   const dirty = !!base && (text !== base.content || title !== base.title);
   const key = `${episode}_${sceneNo}`;
@@ -80,6 +84,16 @@ export default function SceneEditor({
       })
       .catch((e) => setMsg({ ok: false, text: e.message }));
   }, [fetchScene, adopt, me]);
+
+  // Eşitleme çakışma kopyası: sahne yüklenince kopyayı getir ve birleştirmeyi aç
+  useEffect(() => {
+    if (!conflictFile || !base) return;
+    api<{ json?: Scene }>(`/api/yazi-odasi/${projectId}/catisma?file=${encodeURIComponent(conflictFile)}`)
+      .then((d) => d.json?.content != null && setSyncCopy({ file: conflictFile, scene: d.json }))
+      .catch((e) => setMsg({ ok: false, text: e.message }));
+    // yalnızca ilk yüklemede
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [conflictFile, !!base, projectId]);
 
   /* ---------- Yumuşak kilit: Yaz modundayken nabız ---------- */
   const leaseOp = useCallback(
@@ -483,6 +497,22 @@ export default function SceneEditor({
         </section>
       </aside>
 
+      {syncCopy && (
+        <MergeView
+          base=""
+          mine={text}
+          theirs={syncCopy.scene.content}
+          theirsBy={t("sync.copyBy", { name: syncCopy.scene.updated_by ?? "?" })}
+          onCancel={() => setSyncCopy(null)}
+          onApply={async (merged) => {
+            const file = syncCopy.file;
+            setSyncCopy(null);
+            setText(merged);
+            await save(merged, base.hash);
+            await post({ action: "drop_conflict", file }).catch(() => {});
+          }}
+        />
+      )}
       {conflict && (
         <MergeView
           base={base.content}

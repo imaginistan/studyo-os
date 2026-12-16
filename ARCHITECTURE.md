@@ -77,13 +77,13 @@ studyo-os/
 data/yazi-odasi/<proje-id>/
 ├── oda.json              # yazarlar, bölüm sayısı (varsayılan 14) ve adları, otomatik süreklilik anahtarı
 ├── series_bible.md       # Dizi İncili: @continuity_supervisor'ın kıyas belgesi
-├── beats.json            # Beat Sheet panosu (kart: bölüm, sıra, sahip [ESAT]/[ARGİŞ]/[ORTAK], bağlı sahne)
+├── beats/<kart-id>.json  # Beat Sheet kartı (bölüm, kesirli sıra, sahip [ESAT]/[ARGİŞ]/[ORTAK], bağlı sahne)
 ├── sahneler/episode_XX_scene_YY.json   # Fountain metni + version_hash + active_editor + cila notları + süreklilik sonucu
-└── contributions.json    # Katkı Defteri: yalnızca eklenen kayıtlar
+└── katki/<cihaz>.jsonl   # Katkı Defteri: her bilgisayar yalnızca kendi dosyasına ekler; birleşik contributions.json arayüzden indirilir
 ```
 
 - **İyimser kilit:** Her kayıt yazarın başladığı `version_hash`'i taşır; dosya bu arada değiştiyse sunucu 409 döner ve arayüz üç yollu birleştirme ekranını açar (yalnızca bir tarafın değiştirdiği parçalar kendiliğinden seçilir). `active_editor` 90 sn'lik nabızla yaşayan yumuşak kilittir; öbür yazarın ekranında SSE ile anında görünür.
-- **Paylaşım:** Aynı sunucu (tek bilgisayar ya da yerel ağda `http://<ip>:3333`) → kilit ve kayıtlar anında. Ayrı bilgisayarlar → klasör bir eşitleme aracıyla paylaşılır; arayüz 20 sn'de bir dosyaları yeniden okur, çakışmayı yine `version_hash` yakalar.
+- **Paylaşım (Yazı Odası → "Birlikte çalış"):** Aynı sunucu (tek bilgisayar ya da yerel ağ/Tailscale'de `http://<ip>:3333`) → kilit ve kayıtlar anında. Ayrı bilgisayarlar (önerilen) → `data/yazi-odasi/<proje>/` Syncthing ya da Nextcloud ile eşitlenir; arayüz 20 sn'de bir dosyaları yeniden okur. Eşitlemeye dayanıklılık: katkı defteri cihaz başına dosyada (`data/cihaz.json` kimliği), beat kartları kart başına dosyada ve kesirli sırayla durur; iki cihaz farklı şeylerle uğraşırken hiçbir dosya çakışmaz. Aynı sahne iki yerde değişirse `version_hash` ya da eşitleme aracının çakışma kopyası (`*.sync-conflict-*`, "conflicted copy") yakalanır; arayüz kopyayı birleştirme ekranında açar, sonra siler.
 - **Çapraz cila:** Cila modunda satıra yorum, alternatif diyalog ya da tempo notu bırakılır; metin değişmez. Kabul edilen alternatif, satırı değiştirir ve katkı öneriyi yazana yazılır.
 - **Süreklilik:** Kayıttan 15 sn sonra `@continuity_supervisor` sahneyi İncil ve önceki sahnelerle kıyaslar (yerel modelde sıraya girer, 6 dk zaman aşımı; model yoksa yazım engellenmez).
 - **Katkı Defteri:** `draft | dialogue_polish | structural_edit | continuity_fix` (yazarın seçtiği) + `beat_sheet | review_note | approval | continuity_check`. Satır sayımı satır bazlı LCS farkıyla yapılır; arayüzden CSV/JSON indirilir.

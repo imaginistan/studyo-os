@@ -1,9 +1,16 @@
 /**
  * Katkı Defteri (Attribution Ledger): iki senaristin ve ajanların emeği satır satır görünür.
- * data/yazi-odasi/<proje>/contributions.json — kayıtlar yalnızca eklenir, hiç silinmez.
+ *
+ * Kayıtlar yalnızca eklenir, hiç silinmez. Her bilgisayar kendi dosyasına yazar:
+ *   data/yazi-odasi/<proje>/katki/<cihaz>.jsonl
+ * Klasör iki yazar arasında eşitlendiğinde iki cihaz asla aynı dosyaya yazmaz, kayıt kaybolmaz.
+ * Okurken tüm cihaz dosyaları (ve eski tek dosya contributions.json) birleştirilir; birleşik
+ * contributions.json arayüzden ya da /api/yazi-odasi/<proje>/katki?format=json ile indirilir.
  */
+import fs from "node:fs";
 import path from "node:path";
-import { newId, now, readJson, roomDir, writeJson } from "./store";
+import { deviceId } from "./device";
+import { newId, now, readJson, roomDir } from "./store";
 
 export type ActionType =
   | "draft"
@@ -48,19 +55,43 @@ export interface Contribution {
   version_hash?: string;
 }
 
-const file = (projectId: string) => path.join(roomDir(projectId), "contributions.json");
+const legacyFile = (projectId: string) => path.join(roomDir(projectId), "contributions.json");
+const shardDir = (projectId: string) => path.join(roomDir(projectId), "katki");
 
 export function listContributions(projectId: string): Contribution[] {
-  const d = readJson<Contribution[] | { contributions?: Contribution[] }>(file(projectId), []);
-  return Array.isArray(d) ? d : (d.contributions ?? []);
+  const legacy = readJson<Contribution[] | { contributions?: Contribution[] }>(legacyFile(projectId), []);
+  const rows = new Map<string, Contribution>();
+  for (const r of Array.isArray(legacy) ? legacy : (legacy.contributions ?? [])) if (r?.id) rows.set(r.id, r);
+  let shards: string[] = [];
+  try {
+    // Eşitleme aracının çakışma kopyaları da (ör. x.sync-conflict-….jsonl) okunur: kayıtlar kimlikle tekilleşir
+    shards = fs.readdirSync(/*turbopackIgnore: true*/ shardDir(projectId)).filter((f) => f.endsWith(".jsonl"));
+  } catch {}
+  for (const f of shards) {
+    let text = "";
+    try {
+      text = fs.readFileSync(/*turbopackIgnore: true*/ path.join(shardDir(projectId), f), "utf8");
+    } catch {
+      continue;
+    }
+    for (const line of text.split("\n")) {
+      if (!line.trim()) continue;
+      try {
+        const r = JSON.parse(line) as Contribution;
+        if (r?.id) rows.set(r.id, r);
+      } catch {
+        // yarım satır (eşitleme sürerken okundu): bir sonraki okumada tamamlanır
+      }
+    }
+  }
+  return [...rows.values()].sort((a, b) => a.timestamp.localeCompare(b.timestamp));
 }
 
-/** Çağıran, store.serial() içinde olmalı (aynı anda iki ekleme birbirini ezmesin). */
+/** Bu cihazın dosyasına tek satır ekler (eşitlenen klasörde çakışma yaratmaz). */
 export function addContribution(projectId: string, c: Omit<Contribution, "id" | "timestamp">): Contribution {
   const row: Contribution = { id: `contrib_${newId()}`, timestamp: now(), ...c };
-  const all = listContributions(projectId);
-  all.push(row);
-  writeJson(file(projectId), all);
+  fs.mkdirSync(shardDir(projectId), { recursive: true });
+  fs.appendFileSync(/*turbopackIgnore: true*/ path.join(shardDir(projectId), `${deviceId()}.jsonl`), JSON.stringify(row) + "\n", "utf8");
   return row;
 }
 
