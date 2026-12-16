@@ -1,0 +1,70 @@
+{
+  "description": "Stüdyo OS Taşınabilir MCP Sunucu Yapılandırması — USB ile başka bilgisayara geçildiğinde sadece .env.local anahtarlarını güncellemek yeterlidir.",
+  "mcpServers": {
+    "filesystem": {
+      "enabled": true,
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-filesystem",
+        "./data"
+      ],
+      "notes": "Stüdyonun yerel proje, senaryo, kütüphane ve çıktı klasörüne erişim."
+    },
+    "memory": {
+      "enabled": true,
+      "type": "internal",
+      "endpoint": "http://localhost:3333/api/internal-mcp/memory",
+      "notes": "3 Katmanlı Stüdyo Hafızası (manifesto.md, lessons_learned.md ve Vektör RAG)."
+    },
+    "comfyui": {
+      "enabled": true,
+      "type": "http",
+      "url": "${COMFYUI_MCP_URL:-http://127.0.0.1:8188}",
+      "notes": "Ücretsiz yerel açık kaynak görsel (FLUX.2, HiDream), video (LTX-2.5, Wan 2.2) ve müzik (ACE-Step 1.5) motoru. Kapalıysa Hafif Mod veya fal_media devreye girer."
+    },
+    "ffmpeg": {
+      "enabled": true,
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "ffmpeg-mcp"
+      ],
+      "notes": "Animatik birleştirme, ses miksajı, renk filtreleme ve altyazı gömme."
+    },
+    "blender": {
+      "enabled": false,
+      "type": "stdio",
+      "command": "uvx",
+      "args": [
+        "blender-mcp"
+      ],
+      "notes": "İsteğe bağlı: 3D sahne, kamera engelleme (blocking) ve ışık şeması için Blender açıksa etkinleştirin."
+    },
+    "fal_media": {
+      "enabled": true,
+      "type": "http",
+      "url": "https://mcp.fal.ai/sse",
+      "headers": {
+        "Authorization": "Key ${FAL_KEY}"
+      },
+      "requires_user_approval": true,
+      "notes": "Sadece Hero sahneler ve GPU yetmediğinde kullandığın kadar öde API köprüsü (Seedance 2.5, Veo 3.1, Kling 3.0, Ideogram, FLUX Pro)."
+    },
+    "web_search": {
+      "enabled": true,
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-brave-search"
+      ],
+      "env": {
+        "BRAVE_API_KEY": "${BRAVE_API_KEY}"
+      },
+      "notes": "Araştırmacı ve Dergi ekibi için güncel haber/kültür/kaynak taraması."
+    }
+  }
+}

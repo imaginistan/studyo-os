@@ -1,0 +1,69 @@
+# ARCHITECTURE.md — Stüdyo OS Sistem Mimarisi
+
+## 1. Taşınabilir Klasör Yapısı (USB / Tek Klasör)
+```text
+studyo-os/
+├── app/                     # Next.js App Router (UI + API Routes)
+├── components/
+│   ├── studio-3d/           # Three.js / React Three Fiber izometrik ofis
+│   ├── studio-2d/           # Düşük donanım (Hafif Mod) 2D ofis görünümü
+│   ├── chat/                # Sağ panel canlı ajan sohbeti ve @etiketleme
+│   ├── approvals/           # Üst bar Onay Merkezi & Zevk (Taste) oylaması
+│   └── agent-factory/       # No-Code yeni ajan ekleme ve belge yükleme ekranı
+├── lib/
+│   ├── orchestrator/        # Baş Yönetmen görev dağıtıcı + Gatekeeper kuralı
+│   ├── llm/                 # Çoklu model yönlendirici (OpenRouter/LiteLLM/Ollama)
+│   ├── mcp/                 # MCP Client yöneticisi + Dışa açık MCP Server
+│   ├── memory/              # 3 Katmanlı Hafıza (Manifesto + Dersler + Vektör RAG)
+│   └── taste-engine/        # Onay/Red kayıtlarını DPO/LoRA dataset'ine çevirici
+├── config/
+│   ├── agents.json          # Tüm departman ajanlarının tanımları
+│   ├── mcp-config.json      # Bağlı MCP sunucuları
+│   └── manifesto.md         # Stüdyonun ruhu, dünya görüşü ve estetik ilkeleri
+├── data/                    # (USB ile taşınan tüm kullanıcı verisi buradadır)
+│   ├── studyo.db            # SQLite veritabanı
+│   ├── memory/              # Yerel vektör indeksi + lessons_learned.md
+│   ├── library/             # Yüklenen PDF, makale, görsel referanslar
+│   ├── dataset/             # Otomatik biriken LoRA & DPO zevk eğitim verileri
+│   └── exports/             # Bitmiş filmler, dergi sayıları ve Vitrin (Showcase) paketleri
+├── baslat.bat               # Windows tek tıkla başlatıcı
+├── baslat.sh                # Mac/Linux tek tıkla başlatıcı
+└── .env.local               # API anahtarları (Git'e eklenmez)
+```
+
+---
+
+## 2. 3 Katmanlı Öğrenen Hafıza Mimarisi
+1. **Katman 1 — Stüdyo Manifestosu (`config/manifesto.md`):**
+   Her LLM çağrısının sistem bağlamına (system context) özet veya tam metin olarak enjekte edilir. Tüm ajanların ortak entelektüel ve sanatsal omurgasıdır.
+2. **Katman 2 — Geri Bildirim & Zevk Motoru (`Taste Engine`):**
+   - **Metin Dersleri:** Kullanıcı bir çıktıyı revize ettiğinde veya reddettiğinde yazdığı gerekçe (ör. *"Çok klişe, daha ironik ol"*) `lessons_learned.md` ve vektör hafızaya işlenir.
+   - **Görsel/Müzik Tercihleri (Mini-Midjourney Mantığı):** Ajan 2-4 varyasyon sunduğunda kullanıcının seçtiği görsel `chosen`, diğerleri `rejected` olarak `./data/dataset/preferences.jsonl` dosyasına kaydedilir. Yeterli veri (200+ tercih) biriktiğinde tek tıkla FLUX.2 / Wan 2.2 / ACE-Step LoRA veya DPO eğitimi için dışa aktarılır.
+3. **Katman 3 — Canlı Kültür & Evren Kütüphanesi (RAG):**
+   Kullanıcının `./data/library/` klasörüne (veya arayüzden) attığı kitap notları, toplumsal gözlemler, karakter biyografileri ve dönem araştırmaları otomatik indekslenir.
+
+---
+
+## 3. Veritabanı Şeması (SQLite — Geleceğe Hazır)
+- `workspaces`: `id`, `name`, `role` (`owner` | `collaborator` | `guest`), `created_at`
+- `projects`: `id`, `workspace_id`, `title`, `type` (`film` | `animation` | `short_social` | `magazine`), `mode` (`AUTEUR` | `YAYIN`), `status`, `created_at`
+- `agents`: `id`, `name`, `department`, `room_id`, `role_title`, `system_prompt`, `model_tier`, `model_id`, `allowed_mcps`, `requires_approval`, `avatar_config`, `is_active`
+- `tasks`: `id`, `project_id`, `assigned_agent_id`, `parent_task_id`, `title`, `status`, `revision_count`, `output_json`, `created_at`
+- `messages`: `id`, `project_id`, `sender_type` (`user` | `agent` | `system`), `sender_id`, `target_agent_id`, `content`, `attachments_json`, `created_at`
+- `approvals`: `id`, `task_id`, `agent_id`, `title`, `summary`, `payload_json`, `status` (`pending` | `approved` | `revision_requested` | `rejected`), `user_feedback`, `created_at`
+- `taste_feedback`: `id`, `project_id`, `media_type` (`text` | `image` | `video` | `audio`), `prompt`, `chosen_ref`, `rejected_refs_json`, `notes`, `created_at`
+- `showcase_exports`: `id`, `project_id`, `title`, `public_manifest_json`, `making_of_log`, `award_score`, `exported_at`
+
+---
+
+## 4. Çift Yönlü MCP Mimarisi
+1. **Stüdyo -> Dış Araçlar (MCP Client):** Ajanlar `mcp-config.json` üzerinden ComfyUI, FFmpeg, Blender, Dosya Sistemi, Web Arama ve fal.ai/OpenRouter araçlarını çağırır.
+2. **Dış Modeller -> Stüdyo (MCP Server):** `/api/mcp` uç noktası üzerinden Claude Desktop, Cursor, Gemini CLI gibi harici arayüzler Stüdyo OS'a bağlanıp `delegate_to_director`, `get_project_status`, `list_approvals` araçlarını doğrudan tetikleyebilir.
+
+---
+
+## 5. Faz 2 Kancaları (Kolektif, Vitrin & Ödül Sistemi)
+İlk sürümü ağırlaştırmadan aşağıdaki genişleme noktaları hazır bırakılır:
+- **Kolektif Çalışma:** `workspaces` tablosu sayesinde ileride davet linki ile başka sanatçılara kendi odalarını açma.
+- **Vitrin & Kamera Arkası:** `showcase_exports` tablosu ile kilitlenmiş eserleri yapım aşamalarıyla birlikte web'de yayınlama.
+- **Açık Çağrı & Ödül:** `approvals` + `Eleştirel Düşünce Danışmanı` puanlama altyapısı üzerine kurulacak bağımsız kısa film/animasyon ödül jürisi modülü.

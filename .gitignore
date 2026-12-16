@@ -1,0 +1,30 @@
+node_modules/
+.next/
+next-env.d.ts
+*.tsbuildinfo
+
+# Gizli bilgiler: API anahtarları asla depoya girmez (.env.example hariç)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Kullanıcı verisi USB ile taşınır ama Git'e girmez
+data/
+*.db
+*.db-wal
+*.db-shm
+*.db-journal
+*.sqlite
+*.sqlite3
+*.sqlite-wal
+*.sqlite-shm
+
+# Önbellek ve günlükler
+.onbellek/
+*.log
+.DS_Store
+
+# Başvuru taslakları özel kalır
+MOZILLA_LOI_DRAFT.md
