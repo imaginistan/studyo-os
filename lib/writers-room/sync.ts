@@ -30,6 +30,8 @@ export function findConflicts(projectId: string): SyncConflict[] {
       return;
     }
     for (const e of ents) {
+      // Syncthing'in kendi klasörleri (.stversions, .stfolder) atlanır
+      if (e.name.startsWith(".")) continue;
       const abs = path.join(d, e.name);
       if (e.isDirectory()) {
         if (depth < 2) walk(abs, depth + 1);

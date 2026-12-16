@@ -77,6 +77,8 @@ export interface Overview {
   beats: BeatCard[];
   leaseMs: number;
   conflicts: SyncConflict[];
+  roomId: string;
+  otherRooms: { roomId: string; title: string; scenes: number }[];
   lanUrls: string[];
 }
 export interface SyncConflict {

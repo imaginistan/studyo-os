@@ -1048,6 +1048,11 @@
         "other": "File"
       },
       "copyBy": "Sync copy ({name})"
+    },
+    "link": {
+      "banner": "This project's room is empty, but a room synced from the other computer is here. Link it and you'll both work on the same scenes, cards and ledger.",
+      "button": "Link to “{room}” ({n} scenes)",
+      "confirm": "Link the room “{room}” to the project “{project}” on this computer?"
     }
   }
 }

@@ -25,6 +25,8 @@ export interface Writer {
   name: string;
 }
 export interface RoomConfig {
+  /** Odanın ait olduğu projenin adı: öbür bilgisayarda odayı tanımak için */
+  project_title?: string;
   writers: Writer[];
   episodes: { n: number; title: string }[];
   /** Kayıttan sonra @continuity_supervisor sahneyi kendiliğinden denetlesin mi */
@@ -89,10 +91,37 @@ export const OWNER_SHARED = "ortak";
 export const now = () => new Date().toISOString();
 export const newId = () => crypto.randomUUID();
 
+const SAFE_ID = /^[A-Za-z0-9_-]{1,80}$/;
+
+/**
+ * Oda bağları: proje kimlikleri her bilgisayarda farklıdır (yerel UUID). Öbür yazarın bilgisayarından
+ * eşitlenerek gelen bir oda klasörü, buradaki bir projeye bu dosyayla bağlanır. Dosya eşitlenmez
+ * (data/ kökünde durur), yalnızca bu bilgisayarın eşleşmesidir.
+ */
+const LINKS_FILE = path.join(DATA_DIR, "oda-baglari.json");
+
+export function roomLinks(): Record<string, string> {
+  const d = readJson<Record<string, string>>(LINKS_FILE, {});
+  return Object.fromEntries(Object.entries(d).filter(([k, v]) => SAFE_ID.test(k) && SAFE_ID.test(v)));
+}
+
+export function linkRoom(projectId: string, roomId: string | null): void {
+  if (!SAFE_ID.test(projectId) || (roomId && !SAFE_ID.test(roomId))) throw new UserError("Geçersiz oda kimliği.", 400);
+  const links = roomLinks();
+  if (roomId && roomId !== projectId) links[projectId] = roomId;
+  else delete links[projectId];
+  writeJson(LINKS_FILE, links);
+}
+
+/** Projenin oda kimliği (bağ varsa bağlı klasör, yoksa proje kimliği). */
+export function roomIdOf(projectId: string): string {
+  if (!SAFE_ID.test(projectId)) throw new UserError("Geçersiz proje kimliği.", 400);
+  return roomLinks()[projectId] ?? projectId;
+}
+
 /** Proje kimliği yalnızca güvenli karakterler içerebilir (yol kaçışına karşı). */
 export function roomDir(projectId: string): string {
-  if (!/^[A-Za-z0-9_-]{1,80}$/.test(projectId)) throw new UserError("Geçersiz proje kimliği.", 400);
-  return path.join(ROOM_DIR, projectId);
+  return path.join(ROOM_DIR, roomIdOf(projectId));
 }
 
 export const sceneFile = (episode: number, scene: number) =>
@@ -155,10 +184,32 @@ export function readConfig(projectId: string): RoomConfig {
   const c = readJson<Partial<RoomConfig>>(path.join(roomDir(projectId), "oda.json"), {});
   const d = defaultConfig();
   return {
+    project_title: typeof c.project_title === "string" ? c.project_title : undefined,
     writers: Array.isArray(c.writers) && c.writers.length ? c.writers : d.writers,
     episodes: Array.isArray(c.episodes) && c.episodes.length ? c.episodes : d.episodes,
     autoContinuity: typeof c.autoContinuity === "boolean" ? c.autoContinuity : d.autoContinuity,
   };
+}
+
+/** Başka projelere bağlı olmayan, öbür bilgisayardan gelmiş oda klasörleri. */
+export function orphanRooms(localProjectIds: string[]): { roomId: string; title: string; scenes: number }[] {
+  const used = new Set([...localProjectIds, ...Object.values(roomLinks())]);
+  let names: string[] = [];
+  try {
+    names = fs.readdirSync(/*turbopackIgnore: true*/ ROOM_DIR, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name);
+  } catch {
+    return [];
+  }
+  return names
+    .filter((n) => SAFE_ID.test(n) && !used.has(n))
+    .map((n) => {
+      const c = readJson<{ project_title?: string }>(path.join(ROOM_DIR, n, "oda.json"), {});
+      let scenes = 0;
+      try {
+        scenes = fs.readdirSync(/*turbopackIgnore: true*/ path.join(ROOM_DIR, n, "sahneler")).filter((f) => /^episode_\d+_scene_\d+\.json$/.test(f)).length;
+      } catch {}
+      return { roomId: n, title: c.project_title || n, scenes };
+    });
 }
 
 export function writeConfig(projectId: string, c: RoomConfig): void {

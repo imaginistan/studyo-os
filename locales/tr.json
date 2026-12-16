@@ -1048,6 +1048,11 @@
         "other": "Dosya"
       },
       "copyBy": "Eşitleme kopyası ({name})"
+    },
+    "link": {
+      "banner": "Bu projenin odası boş, ama öbür bilgisayardan eşitlenerek gelmiş bir oda var. Bağlarsan ikiniz aynı sahneler, kartlar ve defter üzerinde çalışırsınız.",
+      "button": "“{room}” odasına bağlan ({n} sahne)",
+      "confirm": "“{room}” odası bu bilgisayardaki “{project}” projesine bağlansın mı?"
     }
   }
 }

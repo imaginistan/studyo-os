@@ -14,7 +14,7 @@ import { runContinuity, scheduleContinuity } from "./continuity";
 import { ConflictError, addNote, createScene, lease, listScenes, readScene, resolveNote, saveScene, setStatus, patchContinuity, LEASE_MS } from "./scenes";
 import { dropConflict, findConflicts } from "./sync";
 import { lanUrls } from "./device";
-import { BIBLE_TEMPLATE, readBible, readConfig, roomDir, serial, writeBible, writeConfig } from "./store";
+import { BIBLE_TEMPLATE, linkRoom, orphanRooms, readBible, readConfig, roomDir, roomIdOf, serial, writeBible, writeConfig } from "./store";
 
 export function projectOf(projectId: string) {
   roomDir(projectId); // kimlik doğrulaması
@@ -24,14 +24,21 @@ export function projectOf(projectId: string) {
 }
 
 export function overview(projectId: string) {
-  projectOf(projectId);
+  const project = projectOf(projectId);
   const bible = readBible(projectId);
+  const scenes = listScenes(projectId);
+  const beats = listBeats(projectId);
+  const empty = !scenes.length && !beats.length;
   return {
+    roomId: roomIdOf(projectId),
+    projectTitle: project.title,
+    /** Oda boşsa: öbür bilgisayardan eşitlenip gelmiş, bağlanmayı bekleyen odalar */
+    otherRooms: empty ? orphanRooms(getDb().select({ id: schema.projects.id }).from(schema.projects).all().map((p) => p.id)) : [],
     config: readConfig(projectId),
     bible: bible || BIBLE_TEMPLATE,
     bibleIsTemplate: !bible,
-    scenes: listScenes(projectId),
-    beats: listBeats(projectId),
+    scenes,
+    beats,
     leaseMs: LEASE_MS,
     conflicts: findConflicts(projectId),
     lanUrls: lanUrls(),
@@ -86,6 +93,7 @@ const Action = z.discriminatedUnion("action", [
   z.object({ action: z.literal("resolve"), author, episode: ep, scene: sc, noteId: z.string(), accept: z.boolean() }),
   z.object({ action: z.literal("status"), author, episode: ep, scene: sc, status: z.enum(["taslak", "cila", "onayli"]), owner: z.string().max(30).optional() }),
   z.object({ action: z.literal("check"), author, episode: ep, scene: sc }),
+  z.object({ action: z.literal("link_room"), author: z.string().max(60).default(""), roomId: z.string().regex(/^[A-Za-z0-9_-]{1,80}$/).nullable() }),
   z.object({ action: z.literal("drop_conflict"), author, file: z.string().min(3).max(400) }),
   z.object({
     action: z.literal("beat"),
@@ -114,6 +122,7 @@ export async function act(projectId: string, raw: unknown) {
       await serial(projectId, () => {
         const c = readConfig(projectId);
         writeConfig(projectId, {
+          project_title: c.project_title ?? project.title,
           writers: a.writers ?? c.writers,
           episodes: a.episodes ?? c.episodes,
           autoContinuity: a.autoContinuity ?? c.autoContinuity,
@@ -127,6 +136,7 @@ export async function act(projectId: string, raw: unknown) {
       emit({ type: "writers_room", projectId, what: "config", by: a.author });
       return { ok: true };
     case "create": {
+      await ensureConfig(projectId, project.title);
       const s = await createScene(projectId, a);
       if (a.beatId) await applyBeatOp(projectId, a.author, { op: "update", id: a.beatId, scene: s.scene }).catch(() => {});
       if (s.content.trim()) scheduleContinuity(projectId, s.episode, s.scene);
@@ -156,12 +166,25 @@ export async function act(projectId: string, raw: unknown) {
       return { ok: true };
     }
     case "beat":
+      await ensureConfig(projectId, project.title);
       return { beats: await applyBeatOp(projectId, a.author, a.op) };
+    case "link_room":
+      await serial(projectId, () => linkRoom(projectId, a.roomId));
+      emit({ type: "writers_room", projectId, what: "config", by: a.author });
+      return { roomId: roomIdOf(projectId) };
     case "drop_conflict":
       await serial(projectId, () => dropConflict(projectId, a.file));
       emit({ type: "writers_room", projectId, what: "config", by: a.author });
       return { ok: true };
   }
+}
+
+/** Odanın ayar dosyasında proje adı yoksa yaz (öbür bilgisayar odayı adıyla tanısın). */
+async function ensureConfig(projectId: string, title: string) {
+  await serial(projectId, () => {
+    const c = readConfig(projectId);
+    if (!c.project_title) writeConfig(projectId, { ...c, project_title: title });
+  });
 }
 
 /** POST işleyicisi: çakışmada güncel sahneyi de döndürür (birleştirme ekranı için). */

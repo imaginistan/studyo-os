@@ -159,6 +159,27 @@ export default function WritersRoom({ project, onClose }: { project: Project | n
             }}
           />
         )}
+        {project && data && data.otherRooms.length > 0 && (
+          <div className="space-y-1.5 border-b border-sage/40 bg-sage/10 px-4 py-2 text-sm">
+            <p>{t("link.banner")}</p>
+            <ul className="flex flex-wrap gap-2">
+              {data.otherRooms.map((r) => (
+                <li key={r.roomId}>
+                  <button
+                    onClick={async () => {
+                      if (!window.confirm(t("link.confirm", { room: r.title, project: project.title }))) return;
+                      await post({ action: "link_room", roomId: r.roomId }).catch((e) => setError(e.message));
+                      load();
+                    }}
+                    className="rounded border border-sage/60 px-2.5 py-1 text-xs"
+                  >
+                    {t("link.button", { room: r.title, n: r.scenes })}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
         {project && data && !me && (
           <div className="border-b border-ochre/40 bg-ochre/10 px-4 py-2 text-sm text-ink">{t("pickWriter")}</div>
         )}
