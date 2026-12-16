@@ -95,7 +95,8 @@
     "atolye": "Atölye",
     "sohbet": "Sohbet",
     "onaylar": "Onaylar",
-    "studyo": "Stüdyo"
+    "studyo": "Stüdyo",
+    "yazi": "Yazı"
   },
   "studyoTab": {
     "journal": "Atölye Günlüğü",
@@ -1053,6 +1054,27 @@
       "banner": "Bu projenin odası boş, ama öbür bilgisayardan eşitlenerek gelmiş bir oda var. Bağlarsan ikiniz aynı sahneler, kartlar ve defter üzerinde çalışırsınız.",
       "button": "“{room}” odasına bağlan ({n} sahne)",
       "confirm": "“{room}” odası bu bilgisayardaki “{project}” projesine bağlansın mı?"
-    }
+    },
+    "episodesAria": "Bölümler",
+    "boardHintTouch": "Bölüm seç; kartları ↑ ↓ ile sırala, başka bölüme taşı.",
+    "moveUp": "Yukarı taşı",
+    "moveDown": "Aşağı taşı",
+    "moveToEpisode": "Bölüme taşı…",
+    "pane": {
+      "metin": "Metin",
+      "notlar": "Notlar & süreklilik"
+    },
+    "askDoctor": "@dialogue_doctor'a sor",
+    "askDoctorHint": "Diyalog Doktoru bu satıra bir yaratıcı kısıtla alternatif önerir; kabul ya da reddin ona öğretir.",
+    "askedDoctor": "Diyalog Doktoru satırı düşünüyor; önerisi birkaç dakika içinde not olarak düşecek.",
+    "verdict": {
+      "hakli": "{name}: haklı uyarı",
+      "yanlis": "{name}: yanlış alarm"
+    },
+    "verdictBtn": {
+      "hakli": "Haklı",
+      "yanlis": "Yanlış alarm"
+    },
+    "verdictWhy": "Neden yanlış alarm? (isteğe bağlı; Devamlılık Sorumlusu bundan öğrenir)"
   }
 }

@@ -10,6 +10,7 @@ import { api } from "@/components/studio/types";
 import MergeView from "./MergeView";
 import { STATUS_TONE, when } from "./SceneList";
 import { useRoomEvents, type Post } from "./WritersRoom";
+import { useNarrow } from "./useNarrow";
 import { ownerTone, type Editor, type NoteKind, type Scene, type SceneStatus, type Writer } from "./types";
 
 const WRITE_ACTIONS = ["draft", "dialogue_polish", "structural_edit", "continuity_fix"] as const;
@@ -60,6 +61,9 @@ export default function SceneEditor({
   const taRef = useRef<HTMLTextAreaElement>(null);
   const [syncCopy, setSyncCopy] = useState<{ file: string; scene: Scene } | null>(null);
   const blockedRef = useRef(false);
+  const narrow = useNarrow();
+  // Telefonda metin ve kenar paneli aynı anda sığmaz: sekmeyle geçilir
+  const [pane, setPane] = useState<"metin" | "notlar">("metin");
   const dirty = !!base && (text !== base.content || title !== base.title);
   const key = `${episode}_${sceneNo}`;
 
@@ -219,7 +223,12 @@ export default function SceneEditor({
     }
   };
 
-  const jumpTo = (line: number) => {
+  const jumpTo = (line: number, switched = false) => {
+    if (pane !== "metin" && !switched) {
+      setPane("metin");
+      setTimeout(() => jumpTo(line, true), 60);
+      return;
+    }
     if (mode !== "yaz" || !taRef.current) {
       document.getElementById(`wr-line-${line}`)?.scrollIntoView({ block: "center", behavior: "smooth" });
       return;
@@ -247,12 +256,33 @@ export default function SceneEditor({
   const sinceMin = (iso: string) => Math.max(1, Math.round((Date.now() - Date.parse(iso)) / 60_000));
   const canType = mode === "yaz" && (!otherEditor || override);
   const owners = [...writers.map((w) => w.id), "ortak"];
+  const openWarnings = warnings.filter((w) => !w.verdict).length;
+  const showText = !narrow || pane === "metin";
+  const showSide = !narrow || pane === "notlar";
 
   return (
     <div className="flex h-full min-h-0 flex-col lg:flex-row">
+      {narrow && (
+        <div className="flex shrink-0 items-center gap-1 border-b border-line bg-panel px-2 py-1.5" role="tablist">
+          {(["metin", "notlar"] as const).map((p) => (
+            <button
+              key={p}
+              role="tab"
+              aria-selected={pane === p}
+              onClick={() => setPane(p)}
+              className={`flex-1 rounded-md px-3 py-1.5 text-sm ${pane === p ? "bg-panel-raised text-ink" : "text-ink-muted"}`}
+            >
+              {t(`pane.${p}`)}
+              {p === "notlar" && openNotes.length + openWarnings > 0 && (
+                <span className="ml-1.5 rounded-full bg-accent px-1.5 text-[10px] text-accent-ink tabular-nums">{openNotes.length + openWarnings}</span>
+              )}
+            </button>
+          ))}
+        </div>
+      )}
       {/* Sol: metin */}
-      <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-        <div className="flex flex-wrap items-center gap-2 border-b border-line px-4 py-2">
+      <div className={`min-h-0 min-w-0 flex-1 flex-col ${showText ? "flex" : "hidden"}`}>
+        <div className="flex flex-wrap items-center gap-2 border-b border-line px-3 py-2 sm:px-4">
           <button onClick={() => (!dirty || window.confirm(t("leaveUnsaved"))) && onBack()} className="text-sm text-ink-muted hover:text-ink">
             ← {t("backToScenes")}
           </button>
@@ -299,7 +329,7 @@ export default function SceneEditor({
             readOnly={!canType}
             spellCheck={false}
             placeholder={t("fountainPlaceholder")}
-            className="min-h-0 flex-1 resize-none bg-paper px-6 py-5 font-mono text-[15px] leading-[1.6] text-paper-ink outline-none sm:px-12"
+            className="min-h-0 flex-1 resize-none bg-paper px-4 py-4 font-mono text-[15px] leading-[1.6] text-paper-ink outline-none sm:px-12"
           />
         ) : (
           <ol className="min-h-0 flex-1 overflow-y-auto bg-paper py-4 font-mono text-[15px] leading-[1.6] text-paper-ink">
@@ -315,7 +345,7 @@ export default function SceneEditor({
                     }}
                     className={`flex cursor-pointer gap-3 px-3 hover:bg-black/5 ${noteAt === i ? "bg-ochre/15" : ""} ${flagged ? "bg-accent/10" : ""}`}
                   >
-                    <span className="w-8 shrink-0 select-none text-right text-xs leading-[1.6rem] opacity-40">{i + 1}</span>
+                    <span className="w-6 shrink-0 select-none text-right text-xs leading-[1.6rem] opacity-40 sm:w-8">{i + 1}</span>
                     <span className="min-h-[1.6em] flex-1 whitespace-pre-wrap">{l}</span>
                     {here.length > 0 && <span className="text-xs text-accent">✦{here.length}</span>}
                   </div>
@@ -323,7 +353,7 @@ export default function SceneEditor({
                     <NoteCard key={n.id} n={n} me={me} writers={writers} t={t} onResolve={(accept) => act({ action: "resolve", noteId: n.id, accept })} />
                   ))}
                   {noteAt === i && (
-                    <div className="mx-3 my-2 ml-14 space-y-2 rounded-md border border-ochre/50 bg-white/50 p-3 font-sans text-sm">
+                    <div className="mx-2 my-2 space-y-2 rounded-md border border-ochre/50 sm:mx-3 sm:ml-14 bg-white/50 p-3 font-sans text-sm">
                       <div className="flex gap-1">
                         {(["yorum", "alternatif", "tempo"] as NoteKind[]).map((k) => (
                           <button
@@ -352,7 +382,7 @@ export default function SceneEditor({
                         className="w-full rounded border border-black/15 bg-white/70 px-2 py-1 text-sm"
                         placeholder={t(`notePh.${note.kind}`)}
                       />
-                      <div className="flex gap-2">
+                      <div className="flex flex-wrap gap-2">
                         <button
                           onClick={() => {
                             act({ action: "note", kind: note.kind, line: i, text: note.text, suggestion: note.kind === "alternatif" ? note.suggestion : undefined });
@@ -364,6 +394,17 @@ export default function SceneEditor({
                         </button>
                         <button onClick={() => setNoteAt(null)} className="px-2 py-1 text-xs opacity-70">
                           {t("cancel")}
+                        </button>
+                        <button
+                          onClick={async () => {
+                            setNoteAt(null);
+                            await act({ action: "ask_agent", line: i });
+                            setMsg({ ok: true, text: t("askedDoctor") });
+                          }}
+                          title={t("askDoctorHint")}
+                          className="ml-auto rounded border border-sage/60 px-2 py-1 text-xs text-sage"
+                        >
+                          {t("askDoctor")}
                         </button>
                       </div>
                     </div>
@@ -410,7 +451,11 @@ export default function SceneEditor({
       </div>
 
       {/* Sağ: durum, süreklilik, notlar */}
-      <aside className="flex max-h-[45%] w-full shrink-0 flex-col gap-4 overflow-y-auto border-t border-line bg-panel/90 p-4 lg:max-h-none lg:w-[340px] lg:border-l lg:border-t-0">
+      <aside
+        className={`w-full shrink-0 flex-col gap-4 overflow-y-auto border-line bg-panel/90 p-4 lg:max-h-none lg:w-[340px] lg:border-l ${
+          showSide ? "flex" : "hidden"
+        } ${narrow ? "min-h-0 flex-1" : "max-h-[45%] border-t lg:border-t-0"}`}
+      >
         <section className="space-y-2">
           <p className="text-[11px] uppercase tracking-[0.16em] text-ink-muted">{t("sceneState")}</p>
           <div className="flex flex-wrap gap-1">
@@ -474,6 +519,24 @@ export default function SceneEditor({
                 </button>
                 <p className="text-ink">{w.issue}</p>
                 {w.suggestion && <p className="mt-0.5 italic text-ink-muted">→ {w.suggestion}</p>}
+                {w.verdict ? (
+                  <p className="mt-1 text-[11px] text-ink-muted">{t(`verdict.${w.verdict}`, { name: w.verdict_by ?? "?" })}</p>
+                ) : (
+                  <div className="mt-1.5 flex gap-2 text-[11px]">
+                    <button onClick={() => act({ action: "warning", index: i, verdict: "hakli" })} className="rounded border border-accent/40 px-2 py-1">
+                      {t("verdictBtn.hakli")}
+                    </button>
+                    <button
+                      onClick={() => {
+                        const reason = window.prompt(t("verdictWhy")) ?? undefined;
+                        act({ action: "warning", index: i, verdict: "yanlis", reason: reason?.trim() || undefined });
+                      }}
+                      className="rounded border border-line px-2 py-1 text-ink-muted"
+                    >
+                      {t("verdictBtn.yanlis")}
+                    </button>
+                  </div>
+                )}
               </li>
             ))}
           </ul>
@@ -550,7 +613,7 @@ function NoteCard({
 }) {
   const tone = ownerTone(n.author, writers);
   return (
-    <div className={`mx-3 my-1 ml-14 rounded-md border-l-2 bg-white/45 px-3 py-2 font-sans text-sm ${tone.chip.split(" ")[0]}`}>
+    <div className={`mx-2 my-1 rounded-md border-l-2 sm:mx-3 sm:ml-14 bg-white/45 px-3 py-2 font-sans text-sm ${tone.chip.split(" ")[0]}`}>
       <p className="text-[11px] opacity-70">
         <span className={tone.chip.split(" ")[1]}>{n.author}</span> · {t(`noteKind.${n.kind}`)}
       </p>

@@ -9,6 +9,7 @@ import { useTranslations } from "next-intl";
 import type { BeatCard, Overview } from "./types";
 import { ownerTone } from "./types";
 import type { Post } from "./WritersRoom";
+import { useNarrow } from "./useNarrow";
 
 export default function BeatBoard({
   data,
@@ -33,6 +34,8 @@ export default function BeatBoard({
   const [edit, setEdit] = useState({ title: "", note: "" });
   const [error, setError] = useState<string | null>(null);
   const { writers, episodes } = data.config;
+  const narrow = useNarrow();
+  const [epSel, setEpSel] = useState<number>(episodes[0]?.n ?? 1);
   const list = cards ?? data.beats;
   // Sunucudan taze pano gelince iyimser kopyayı bırak
   useEffect(() => setCards(null), [data.beats]);
@@ -68,6 +71,17 @@ export default function BeatBoard({
     run({ op: "move", id: c.id, episode: ep, index });
   };
 
+  /** Dokunmatik taşıma: sürüklemek yerine ↑ ↓ ve "bölüme taşı" */
+  const moveTo = (c: BeatCard, ep: number, index: number) => {
+    const rest = list.filter((x) => x.id !== c.id);
+    const col = rest.filter((x) => x.episode === ep).sort((a, b) => a.order - b.order);
+    const at = Math.max(0, Math.min(index, col.length));
+    col.splice(at, 0, { ...c, episode: ep });
+    col.forEach((x, i) => (x.order = i));
+    setCards([...rest.filter((x) => x.episode !== ep), ...col]);
+    run({ op: "move", id: c.id, episode: ep, index: at });
+  };
+
   const makeScene = async (c: BeatCard) => {
     if (!me) return setError(t("pickWriter"));
     try {
@@ -89,7 +103,7 @@ export default function BeatBoard({
   return (
     <div className="flex h-full min-h-0 flex-col">
       <div className="flex flex-wrap items-center gap-3 border-b border-line px-4 py-2 text-xs text-ink-muted">
-        <span>{t("boardHint")}</span>
+        <span>{narrow ? t("boardHintTouch") : t("boardHint")}</span>
         <span className="ml-auto flex items-center gap-2">
           {owners.map((o) => (
             <span key={o} className={`rounded border px-1.5 py-0.5 text-[10px] tracking-wider ${ownerTone(o, writers).chip}`}>
@@ -99,13 +113,32 @@ export default function BeatBoard({
         </span>
       </div>
       {error && <p className="px-4 py-2 text-sm text-danger">{error}</p>}
-      <div className="flex min-h-0 flex-1 gap-3 overflow-x-auto p-4">
-        {episodes.map(({ n, title }) => {
+      {narrow && (
+        <div className="flex shrink-0 gap-1.5 overflow-x-auto border-b border-line px-3 py-2" role="tablist" aria-label={t("episodesAria")}>
+          {episodes.map(({ n }) => {
+            const k = list.filter((c) => c.episode === n).length;
+            return (
+              <button
+                key={n}
+                role="tab"
+                aria-selected={epSel === n}
+                onClick={() => setEpSel(n)}
+                className={`shrink-0 rounded-full border px-3 py-1 text-sm tabular-nums ${epSel === n ? "border-accent bg-accent text-accent-ink" : "border-line text-ink-muted"}`}
+              >
+                {n}
+                {k > 0 && <span className="ml-1 text-[10px] opacity-70">·{k}</span>}
+              </button>
+            );
+          })}
+        </div>
+      )}
+      <div className={`flex min-h-0 flex-1 gap-3 overflow-x-auto ${narrow ? "p-3" : "p-4"}`}>
+        {episodes.filter(({ n }) => !narrow || n === epSel).map(({ n, title }) => {
           const col = list.filter((c) => c.episode === n).sort((a, b) => a.order - b.order);
           return (
             <section
               key={n}
-              className={`flex w-64 shrink-0 flex-col rounded-lg border bg-panel/80 ${over?.ep === n ? "border-ochre/70" : "border-line"}`}
+              className={`flex shrink-0 flex-col rounded-lg border bg-panel/80 ${narrow ? "w-full" : "w-64"} ${over?.ep === n ? "border-ochre/70" : "border-line"}`}
               onDragOver={(e) => {
                 e.preventDefault();
                 if (over?.ep !== n || over.index !== col.length) setOver({ ep: n, index: col.length });
@@ -125,7 +158,7 @@ export default function BeatBoard({
                   return (
                     <li
                       key={c.id}
-                      draggable={editing !== c.id}
+                      draggable={!narrow && editing !== c.id}
                       onDragStart={(e) => {
                         setDrag(c.id);
                         e.dataTransfer.effectAllowed = "move";
@@ -143,7 +176,7 @@ export default function BeatBoard({
                       }}
                       className={`group relative rounded-md bg-paper p-2.5 text-paper-ink shadow-sm ${drag === c.id ? "opacity-40" : ""} ${
                         over?.ep === n && over.index === i && drag ? "mt-4" : ""
-                      } cursor-grab active:cursor-grabbing`}
+                      } ${narrow ? "" : "cursor-grab active:cursor-grabbing"}`}
                     >
                       <span className={`absolute inset-y-2 left-0 w-1 rounded-r ${tone.bar}`} />
                       {editing === c.id ? (
@@ -188,7 +221,11 @@ export default function BeatBoard({
                             </button>
                           </div>
                           {c.note && <p className="mt-1 whitespace-pre-wrap pl-1.5 text-xs opacity-75">{c.note}</p>}
-                          <div className="mt-2 flex flex-wrap gap-x-2 pl-1.5 text-[11px] opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
+                          <div
+                            className={`mt-2 flex flex-wrap gap-x-2 pl-1.5 ${
+                              narrow ? "gap-y-1 text-xs" : "text-[11px] opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100"
+                            }`}
+                          >
                             {c.scene ? (
                               <button onClick={() => onOpenScene(c.episode, c.scene!)} className="underline">
                                 {t("openSceneN", { n: c.scene })}
@@ -210,6 +247,44 @@ export default function BeatBoard({
                               {t("delete")}
                             </button>
                           </div>
+                          {narrow && (
+                            <div className="mt-2 flex items-center gap-1.5 pl-1.5 text-xs">
+                              <button
+                                disabled={i === 0}
+                                onClick={() => moveTo(c, n, i - 1)}
+                                aria-label={t("moveUp")}
+                                className="size-8 rounded border border-black/15 disabled:opacity-30"
+                              >
+                                ↑
+                              </button>
+                              <button
+                                disabled={i === col.length - 1}
+                                onClick={() => moveTo(c, n, i + 1)}
+                                aria-label={t("moveDown")}
+                                className="size-8 rounded border border-black/15 disabled:opacity-30"
+                              >
+                                ↓
+                              </button>
+                              <select
+                                value=""
+                                onChange={(e) => {
+                                  const to = Number(e.target.value);
+                                  if (to) moveTo(c, to, list.filter((x) => x.episode === to).length);
+                                }}
+                                aria-label={t("moveToEpisode")}
+                                className="h-8 min-w-0 flex-1 rounded border border-black/15 bg-white/50 px-1.5"
+                              >
+                                <option value="">{t("moveToEpisode")}</option>
+                                {episodes
+                                  .filter((x) => x.n !== n)
+                                  .map((x) => (
+                                    <option key={x.n} value={x.n}>
+                                      {t("episodeN", { n: x.n })}
+                                    </option>
+                                  ))}
+                              </select>
+                            </div>
+                          )}
                           {c.scene && <span className="absolute bottom-1.5 right-2 text-[10px] opacity-60">{t("sceneShort", { n: c.scene })}</span>}
                         </>
                       )}

@@ -95,7 +95,8 @@
     "atolye": "Studio",
     "sohbet": "Chat",
     "onaylar": "Approvals",
-    "studyo": "Workshop"
+    "studyo": "Workshop",
+    "yazi": "Writing"
   },
   "studyoTab": {
     "journal": "Studio Journal",
@@ -1053,6 +1054,27 @@
       "banner": "This project's room is empty, but a room synced from the other computer is here. Link it and you'll both work on the same scenes, cards and ledger.",
       "button": "Link to “{room}” ({n} scenes)",
       "confirm": "Link the room “{room}” to the project “{project}” on this computer?"
-    }
+    },
+    "episodesAria": "Episodes",
+    "boardHintTouch": "Pick an episode; reorder cards with ↑ ↓ or move them to another episode.",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "moveToEpisode": "Move to episode…",
+    "pane": {
+      "metin": "Text",
+      "notlar": "Notes & continuity"
+    },
+    "askDoctor": "Ask @dialogue_doctor",
+    "askDoctorHint": "The Dialogue Doctor proposes an alternative for this line under a creative constraint; accepting or dismissing it teaches the agent.",
+    "askedDoctor": "The Dialogue Doctor is thinking about the line; the suggestion will arrive as a note in a few minutes.",
+    "verdict": {
+      "hakli": "{name}: valid warning",
+      "yanlis": "{name}: false alarm"
+    },
+    "verdictBtn": {
+      "hakli": "Valid",
+      "yanlis": "False alarm"
+    },
+    "verdictWhy": "Why is it a false alarm? (optional; the Continuity Supervisor learns from it)"
   }
 }

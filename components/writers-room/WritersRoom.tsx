@@ -30,7 +30,17 @@ export function useRoomEvents(projectId: string | undefined, on: (e: { what: str
   }, [projectId, on]);
 }
 
-export default function WritersRoom({ project, onClose }: { project: Project | null; onClose: () => void }) {
+export default function WritersRoom({
+  project,
+  onClose,
+  variant = "modal",
+}: {
+  project: Project | null;
+  onClose?: () => void;
+  /** "page": telefonda alt gezinmedeki "Yazı" sekmesi olarak tam sayfa */
+  variant?: "modal" | "page";
+}) {
+  const page = variant === "page";
   const t = useTranslations("writersRoom");
   const [data, setData] = useState<Overview | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -74,14 +84,15 @@ export default function WritersRoom({ project, onClose }: { project: Project | n
 
   const close = useCallback(() => {
     if (dirty && !window.confirm(t("leaveUnsaved"))) return;
-    onClose();
+    onClose?.();
   }, [dirty, onClose, t]);
 
   useEffect(() => {
+    if (page) return;
     const esc = (e: KeyboardEvent) => e.key === "Escape" && !open && close();
     document.addEventListener("keydown", esc);
     return () => document.removeEventListener("keydown", esc);
-  }, [close, open]);
+  }, [close, open, page]);
 
   const post = useCallback(
     async <T,>(payload: Record<string, unknown>): Promise<T> => {
@@ -99,10 +110,51 @@ export default function WritersRoom({ project, onClose }: { project: Project | n
   const writers = data?.config.writers ?? [];
   const TABS: Tab[] = ["pano", "sahneler", "incil", "defter"];
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-stretch justify-center bg-black/60 sm:p-4">
-      <div role="dialog" aria-label={t("title")} className="texture-linen flex min-h-0 w-full max-w-[1500px] flex-col overflow-hidden border border-line bg-bg shadow-2xl shadow-black/70 sm:rounded-xl">
-        <header className="texture-wood flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-line bg-panel px-4 py-3">
+  const header = page ? (
+    <header className="texture-wood shrink-0 border-b border-line bg-panel">
+      <div className="flex items-center gap-2 px-3 pt-2">
+        <div className="min-w-0 flex-1">
+          <h2 className="font-serif text-lg leading-tight">{t("title")}</h2>
+          <p className="truncate text-[11px] text-ink-muted">{project ? project.title : t("noProject")}</p>
+        </div>
+        {data && (
+          <div className="relative">
+            <button onClick={() => setShareOpen((o) => !o)} aria-expanded={shareOpen} className="rounded-md border border-line px-2 py-1 text-xs text-ink-muted">
+              {t("share.button")}
+            </button>
+            {shareOpen && project && <SharePanel lanUrls={data.lanUrls} folder={`data/yazi-odasi/${project.id}/`} onClose={() => setShareOpen(false)} />}
+          </div>
+        )}
+        <div className="flex rounded-md border border-line p-0.5">
+          {writers.map((w) => (
+            <button
+              key={w.id}
+              onClick={() => chooseMe(w.name)}
+              className={`rounded px-2 py-1 text-xs ${me === w.name ? "bg-accent text-accent-ink" : "text-ink-muted"}`}
+            >
+              {w.name}
+            </button>
+          ))}
+        </div>
+      </div>
+      <nav className="flex gap-1 overflow-x-auto px-2 py-1.5" aria-label={t("tabsAria")}>
+        {TABS.map((x) => (
+          <button
+            key={x}
+            onClick={() => setTab(x)}
+            aria-current={tab === x ? "page" : undefined}
+            className={`shrink-0 rounded-full px-3.5 py-1.5 text-sm ${tab === x ? "bg-panel-raised text-ink" : "text-ink-muted"}`}
+          >
+            {t(`tab.${x}`)}
+          </button>
+        ))}
+      </nav>
+    </header>
+  ) : null;
+
+  const body = (
+    <>
+        {header ?? <header className="texture-wood flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-line bg-panel px-4 py-3">
           <div className="min-w-0">
             <h2 className="font-serif text-xl leading-tight">{t("title")}</h2>
             <p className="truncate text-xs text-ink-muted">{project ? project.title : t("noProject")}</p>
@@ -144,7 +196,7 @@ export default function WritersRoom({ project, onClose }: { project: Project | n
               {t("close")}
             </button>
           </div>
-        </header>
+        </header>}
 
         {error && <p className="border-b border-danger/40 bg-danger/10 px-4 py-2 text-sm text-danger">{error}</p>}
         {!project && <p className="p-8 font-serif text-lg italic text-ink-muted">{t("noProject")}</p>}
@@ -214,6 +266,14 @@ export default function WritersRoom({ project, onClose }: { project: Project | n
           </div>
         )}
         {project && !data && !error && <p className="p-8 font-serif italic text-ink-muted">{t("loading")}</p>}
+    </>
+  );
+
+  if (page) return <div className="texture-linen relative flex min-h-0 flex-1 flex-col bg-bg">{body}</div>;
+  return (
+    <div className="fixed inset-0 z-50 flex items-stretch justify-center bg-black/60 sm:p-4">
+      <div role="dialog" aria-label={t("title")} className="texture-linen flex min-h-0 w-full max-w-[1500px] flex-col overflow-hidden border border-line bg-bg shadow-2xl shadow-black/70 sm:rounded-xl">
+        {body}
       </div>
     </div>
   );
@@ -224,7 +284,7 @@ export type Post = <T>(payload: Record<string, unknown>) => Promise<T>;
 function SharePanel({ lanUrls, folder, onClose }: { lanUrls: string[]; folder: string; onClose: () => void }) {
   const t = useTranslations("writersRoom");
   return (
-    <div className="absolute right-0 top-full z-30 mt-2 w-[380px] space-y-3 rounded-lg border border-line bg-panel p-4 text-sm shadow-2xl shadow-black/60">
+    <div className="absolute right-0 top-full z-30 mt-2 w-[min(380px,calc(100vw-1.5rem))] space-y-3 rounded-lg border border-line bg-panel p-4 text-sm shadow-2xl shadow-black/60">
       <div className="flex items-baseline justify-between">
         <h3 className="font-serif text-lg">{t("share.title")}</h3>
         <button onClick={onClose} className="text-xs text-ink-muted hover:text-ink">{t("close")}</button>

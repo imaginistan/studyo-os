@@ -50,7 +50,7 @@ interface Props {
 const LS_PROJECT = "studyo.aktifProje";
 const LS_VIEW = "studyo.gorunum";
 
-type MobileTab = "atolye" | "sohbet" | "onaylar" | "studyo";
+type MobileTab = "atolye" | "sohbet" | "yazi" | "onaylar" | "studyo";
 
 function useIsMobile() {
   const [mobile, setMobile] = useState(false);
@@ -368,6 +368,7 @@ export default function StudioApp(p: Props) {
         <div className="relative flex min-h-0 flex-1 flex-col">
           {tab === "atolye" && scene}
           {tab === "sohbet" && chat}
+          {tab === "yazi" && <WritersRoom project={project} variant="page" />}
           {tab === "onaylar" && (
             <ApprovalsPanel
               variant="page"
@@ -380,7 +381,7 @@ export default function StudioApp(p: Props) {
               onOpenStudio={() => setStudioOpen({})}
               onOpenSettings={() => setSettingsOpen(true)}
               onOpenWorks={() => setWorksOpen(true)}
-              onOpenRoom={() => setRoomOpen(true)}
+              onOpenRoom={() => setTab("yazi")}
               onOpenFocus={() => {
                 setTab("atolye");
                 setWelcomeOpen(true);
@@ -469,6 +470,16 @@ const NAV: { id: MobileTab; label: string; icon: React.ReactNode }[] = [
     icon: <path d="M4 5h16v11H9l-5 4z" />,
   },
   {
+    id: "yazi",
+    label: "Yazı",
+    icon: (
+      <>
+        <path d="M4 20h4L19 9l-4-4L4 16z" />
+        <path d="m13.5 6.5 4 4" />
+      </>
+    ),
+  },
+  {
     id: "onaylar",
     label: "Onaylar",
     icon: (
@@ -506,7 +517,7 @@ function BottomNav({
   const t = useTranslations("nav");
   return (
     <nav className="alt-guvenli texture-wood relative z-30 shrink-0 border-t border-line bg-panel" aria-label={t("aria")}>
-      <ul className="grid grid-cols-4">
+      <ul className="grid grid-cols-5">
         {NAV.map((n) => {
           const on = tab === n.id;
           const badge = n.id === "onaylar" ? pending : n.id === "sohbet" ? unread : 0;
