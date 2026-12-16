@@ -30,6 +30,9 @@ interface Props {
   live: boolean;
   /** Telefon: yalnızca proje, ritim ve canlılık; gerisi alt gezinmede */
   compact?: boolean;
+  /** Telefon: sağ üstteki yazar rozeti; Onaylar, Yazı Odası ve Stüdyo menüsünü açar */
+  onOpenMenu?: () => void;
+  menuInitials?: string;
 }
 
 export default function TopBar(p: Props) {
@@ -54,7 +57,7 @@ export default function TopBar(p: Props) {
   return (
     <header
       className={`texture-wood relative z-30 flex shrink-0 items-center border-b border-line bg-panel ${
-        p.compact ? "h-12 gap-2 px-2.5" : "h-14 gap-3 px-4 2xl:gap-4"
+        p.compact ? "ust-guvenli box-content h-12 gap-2 px-2.5" : "h-14 gap-3 px-4 2xl:gap-4"
       }`}
     >
       <button
@@ -64,15 +67,13 @@ export default function TopBar(p: Props) {
         aria-label="Stüdyo OS"
         className={`flex shrink-0 items-center gap-2 rounded-md text-left transition-opacity hover:opacity-80 ${p.compact ? "" : "pr-2"}`}
       >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/marka/simge-96.png" alt="" width={p.compact ? 32 : 36} height={p.compact ? 32 : 36} className="shrink-0 rounded-md" />
-        {!p.compact && (
-          <span className="flex flex-col leading-none">
-            <span className="whitespace-nowrap font-serif text-xl font-semibold tracking-tight" style={{ fontVariationSettings: '"SOFT" 100, "WONK" 1' }}>
-              Stüdyo <span className="text-[#d9452b]">OS</span>
-            </span>
-            <span className="mt-0.5 whitespace-nowrap font-mono text-[10px] tracking-wider text-ink-muted">studyo-os.org</span>
-          </span>
+        {/* Masaüstü: simge + Stüdyo OS + studyo-os.org (logo sistemi); telefonda yalnızca simge */}
+        {p.compact ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src="/marka/sistem/simge.svg" alt="" width={32} height={32} className="shrink-0" />
+        ) : (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src="/marka/sistem/logo-yatay-baslik.svg" alt="" width={147} height={44} className="h-11 w-auto shrink-0" />
         )}
         <span className="hidden whitespace-nowrap text-xs text-ink-muted min-[1760px]:inline" title={p.studioName}>
           {t("tagline")}
@@ -110,12 +111,23 @@ export default function TopBar(p: Props) {
 
       {p.compact ? (
         <>
-        <LangToggle className="ml-auto" />
         <span
-          className={`size-2 shrink-0 rounded-full ${p.live ? "bg-sage" : "animate-nefes bg-ochre"}`}
+          className={`ml-auto size-2 shrink-0 rounded-full ${p.live ? "bg-sage" : "animate-nefes bg-ochre"}`}
           title={p.live ? t("liveOn") : t("liveRetry")}
           aria-label={p.live ? t("live") : t("connecting")}
         />
+        <button
+          onClick={p.onOpenMenu}
+          aria-label={t("menu")}
+          className="relative flex size-9 shrink-0 items-center justify-center rounded-full bg-accent text-xs font-semibold text-accent-ink"
+        >
+          {p.menuInitials || "☰"}
+          {p.pendingCount > 0 && (
+            <span className="absolute -right-1 -top-1 min-w-4 rounded-full border border-panel bg-ochre px-1 text-[10px] leading-4 text-bg tabular-nums">
+              {p.pendingCount > 9 ? "9+" : p.pendingCount}
+            </span>
+          )}
+        </button>
         </>
       ) : (
       <div className="ml-auto flex items-center gap-2">

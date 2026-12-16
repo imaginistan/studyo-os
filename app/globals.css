@@ -211,6 +211,10 @@ body {
 .alt-guvenli {
   padding-bottom: env(safe-area-inset-bottom);
 }
+/* Ana ekrandan açılınca (standalone) durum çubuğunun altında kal */
+.ust-guvenli {
+  padding-top: env(safe-area-inset-top);
+}
 
 /* Oda etiketi: kâğıt bant + el yazısı */
 .font-hand {

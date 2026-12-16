@@ -13,10 +13,25 @@ export const metadata: Metadata = {
   applicationName: "Stüdyo OS",
   metadataBase: new URL("https://studyo-os.org"),
   appleWebApp: { capable: true, title: "Stüdyo OS", statusBarStyle: "black-translucent" },
-  openGraph: { title: "Stüdyo OS", siteName: "Stüdyo OS", url: "https://studyo-os.org", images: ["/marka/studyo-os-logo.png"] },
+  icons: {
+    icon: [
+      { url: "/marka/sistem/favicon.svg", type: "image/svg+xml" },
+      { url: "/marka/sistem/favicon-16.png", sizes: "16x16", type: "image/png" },
+      { url: "/marka/sistem/favicon-32.png", sizes: "32x32", type: "image/png" },
+      { url: "/marka/sistem/favicon-48.png", sizes: "48x48", type: "image/png" },
+    ],
+    apple: [{ url: "/marka/sistem/apple-touch-icon-180.png", sizes: "180x180" }],
+  },
+  openGraph: {
+    title: "Stüdyo OS",
+    siteName: "Stüdyo OS",
+    url: "https://studyo-os.org",
+    images: [{ url: "/marka/sistem/paylasim-og-1200x630.png", width: 1200, height: 630, alt: "Stüdyo OS · Hayal gücü iktidara" }],
+  },
+  twitter: { card: "summary_large_image", images: ["/marka/sistem/paylasim-og-1200x630.png"] },
 };
 
-export const viewport: Viewport = { themeColor: "#1a1512" };
+export const viewport: Viewport = { themeColor: "#1e1611" };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const theme = getTheme(process.env.STUDYO_THEME);
