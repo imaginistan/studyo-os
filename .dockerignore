@@ -1,0 +1,13 @@
+node_modules
+.next
+data
+.env
+.env.*
+!.env.example
+*.db*
+*.log
+.git
+sunucu/.env
+sunucu/veri
+tsconfig.tsbuildinfo
+MOZILLA_LOI_DRAFT.md

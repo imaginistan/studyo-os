@@ -1,0 +1,12 @@
+# Alan adı için Let's Encrypt sertifikası kendiliğinden alınır.
+# Stüdyo OS'ta henüz giriş ekranı yok: adres herkese açık olduğu için tüm site parolayla korunur.
+{$ALAN_ADI} {
+	encode zstd gzip
+	basic_auth {
+		{$KULLANICI} {$PAROLA_OZETI}
+	}
+	reverse_proxy studyo:3333 {
+		# Canlı akış (SSE) beklemeden iletilsin
+		flush_interval -1
+	}
+}

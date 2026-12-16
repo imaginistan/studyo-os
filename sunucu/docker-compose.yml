@@ -1,0 +1,57 @@
+# Stüdyo OS sunucu kurulumu: uygulama + otomatik HTTPS ve parola (Caddy) + yazı odası eşitleme (Syncthing).
+# Kurulum: sunucu/kur.sh (değerleri sunucu/.env dosyasına yazar).
+services:
+  studyo:
+    build: ..
+    restart: unless-stopped
+    environment:
+      - STUDYO_DATA_DIR=/app/data
+      # Yapay zekâ: aynı makinede Ollama (profil "yapay-zeka") ya da .env'deki bulut anahtarları
+      - OLLAMA_BASE_URL=${OLLAMA_BASE_URL:-http://ollama:11434}
+      - OPENROUTER_API_KEY=${OPENROUTER_API_KEY:-}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
+      - GOOGLE_GENERATIVE_AI_API_KEY=${GOOGLE_GENERATIVE_AI_API_KEY:-}
+    volumes:
+      - ./veri/studyo:/app/data
+    expose:
+      - "3333"
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      - ALAN_ADI=${ALAN_ADI}
+      - KULLANICI=${KULLANICI}
+      - PAROLA_OZETI=${PAROLA_OZETI}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./veri/caddy:/data
+    depends_on:
+      - studyo
+
+  syncthing:
+    image: syncthing/syncthing:2
+    restart: unless-stopped
+    hostname: studyo-sunucu
+    environment:
+      - PUID=1000
+      - PGID=1000
+    volumes:
+      - ./veri/syncthing:/var/syncthing/config
+      # Yazı odası klasörleri laptoplarla bu klasör üzerinden eşitlenir
+      - ./veri/studyo/yazi-odasi:/var/syncthing/yazi-odasi
+    ports:
+      - "22000:22000/tcp"
+      - "22000:22000/udp"
+      # Yönetim ekranı yalnızca sunucunun kendisinden (SSH tüneliyle) açılır
+      - "127.0.0.1:8384:8384"
+
+  ollama:
+    image: ollama/ollama
+    restart: unless-stopped
+    profiles: ["yapay-zeka"]
+    volumes:
+      - ./veri/ollama:/root/.ollama
