@@ -57,6 +57,9 @@ export interface ContinuityWarning {
   line?: number | null;
   issue: string;
   suggestion?: string;
+  /** Yazarın hükmü: haklı uyarı mı, yanlış alarm mı (Devamlılık Sorumlusu bundan öğrenir) */
+  verdict?: "hakli" | "yanlis";
+  verdict_by?: string;
 }
 
 export interface Scene {

@@ -13,6 +13,7 @@ import { listContributions, summarize, ACTION_TYPES } from "./contributions";
 import { runContinuity, scheduleContinuity } from "./continuity";
 import { ConflictError, addNote, createScene, lease, listScenes, readScene, resolveNote, saveScene, setStatus, patchContinuity, LEASE_MS } from "./scenes";
 import { dropConflict, findConflicts } from "./sync";
+import { askAgentForLine, learnFromPolish, learnFromSuggestion, learnFromWarning } from "./learning";
 import { lanUrls } from "./device";
 import { BIBLE_TEMPLATE, linkRoom, orphanRooms, readBible, readConfig, roomDir, roomIdOf, serial, writeBible, writeConfig } from "./store";
 
@@ -93,6 +94,16 @@ const Action = z.discriminatedUnion("action", [
   z.object({ action: z.literal("resolve"), author, episode: ep, scene: sc, noteId: z.string(), accept: z.boolean() }),
   z.object({ action: z.literal("status"), author, episode: ep, scene: sc, status: z.enum(["taslak", "cila", "onayli"]), owner: z.string().max(30).optional() }),
   z.object({ action: z.literal("check"), author, episode: ep, scene: sc }),
+  z.object({
+    action: z.literal("warning"),
+    author,
+    episode: ep,
+    scene: sc,
+    index: z.number().int().min(0),
+    verdict: z.enum(["hakli", "yanlis"]),
+    reason: z.string().max(600).optional(),
+  }),
+  z.object({ action: z.literal("ask_agent"), author, episode: ep, scene: sc, line: z.number().int().min(0), agentId: z.enum(["dialogue_doctor", "head_writer", "short_form_writer"]).optional() }),
   z.object({ action: z.literal("link_room"), author: z.string().max(60).default(""), roomId: z.string().regex(/^[A-Za-z0-9_-]{1,80}$/).nullable() }),
   z.object({ action: z.literal("drop_conflict"), author, file: z.string().min(3).max(400) }),
   z.object({
@@ -143,8 +154,13 @@ export async function act(projectId: string, raw: unknown) {
       return { scene: s };
     }
     case "save": {
+      const before = readScene(projectId, a.episode, a.scene);
       const r = await saveScene(projectId, a.episode, a.scene, a);
-      if (r.contribution) scheduleContinuity(projectId, a.episode, a.scene);
+      if (r.contribution) {
+        scheduleContinuity(projectId, a.episode, a.scene);
+        if (a.actionType === "dialogue_polish" && before)
+          learnFromPolish({ projectId, before: before.content, after: r.scene.content, author: a.author, sceneTitle: r.scene.title });
+      }
       return r;
     }
     case "lease":
@@ -152,7 +168,10 @@ export async function act(projectId: string, raw: unknown) {
     case "note":
       return { scene: await addNote(projectId, a.episode, a.scene, a) };
     case "resolve": {
+      const before = readScene(projectId, a.episode, a.scene);
+      const note = before?.notes.find((n) => n.id === a.noteId && n.status === "acik");
       const s = await resolveNote(projectId, a.episode, a.scene, a);
+      if (before && note) learnFromSuggestion({ projectId, contentBefore: before.content, note, accepted: a.accept, decidedBy: a.author, sceneTitle: before.title });
       scheduleContinuity(projectId, a.episode, a.scene);
       return { scene: s };
     }
@@ -168,6 +187,23 @@ export async function act(projectId: string, raw: unknown) {
     case "beat":
       await ensureConfig(projectId, project.title);
       return { beats: await applyBeatOp(projectId, a.author, a.op) };
+    case "warning": {
+      let picked: { issue: string; suggestion?: string } | null = null;
+      const s = await patchContinuity(projectId, a.episode, a.scene, (cur) => {
+        const w = cur.continuity.warnings[a.index];
+        if (!w || w.verdict) return null;
+        picked = w;
+        const warnings = cur.continuity.warnings.map((x, i) => (i === a.index ? { ...x, verdict: a.verdict, verdict_by: a.author } : x));
+        return { ...cur.continuity, warnings };
+      });
+      const w = picked as { issue: string; suggestion?: string } | null;
+      if (w && s) learnFromWarning({ projectId, sceneTitle: s.title, issue: w.issue, suggestion: w.suggestion, verdict: a.verdict, reason: a.reason });
+      return { scene: s };
+    }
+    case "ask_agent":
+      if (!readScene(projectId, a.episode, a.scene)) throw new UserError("Sahne bulunamadı.", 404);
+      askAgentForLine({ projectId, projectType: project.type, episode: a.episode, scene: a.scene, line: a.line, agentId: a.agentId, askedBy: a.author }).catch(() => {});
+      return { ok: true };
     case "link_room":
       await serial(projectId, () => linkRoom(projectId, a.roomId));
       emit({ type: "writers_room", projectId, what: "config", by: a.author });

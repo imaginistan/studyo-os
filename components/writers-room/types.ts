@@ -27,6 +27,8 @@ export interface ContinuityWarning {
   line?: number | null;
   issue: string;
   suggestion?: string;
+  verdict?: "hakli" | "yanlis";
+  verdict_by?: string;
 }
 export interface Continuity {
   state: "bekliyor" | "denetleniyor" | "tamam" | "hata" | "kapali";
