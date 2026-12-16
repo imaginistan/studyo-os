@@ -21,7 +21,9 @@ export type StudioEvent =
   | { type: "agents_changed" }
   | { type: "principles_changed"; agentId: string }
   | { type: "projects_changed" }
-  | { type: "focus_changed"; focus: string };
+  | { type: "focus_changed"; focus: string }
+  /** Ortak Yazı Odası: sahne, kilit, beat panosu, katkı ya da süreklilik değişti */
+  | { type: "writers_room"; projectId: string; what: "scene" | "lock" | "beats" | "contrib" | "continuity" | "config"; key?: string; by?: string };
 
 type Store = {
   bus: EventEmitter;

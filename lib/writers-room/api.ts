@@ -1,0 +1,180 @@
+/**
+ * Yazı Odası API'sinin tek giriş noktası: tüm işlemler zod ile doğrulanır.
+ */
+import { NextResponse } from "next/server";
+import { z } from "zod";
+import { eq } from "drizzle-orm";
+import { getDb, schema } from "@/lib/db";
+import { UserError } from "@/lib/studio/service";
+import { handle } from "@/lib/studio/http";
+import { emit } from "@/lib/studio/events";
+import { applyBeatOp, listBeats } from "./beats";
+import { listContributions, summarize, ACTION_TYPES } from "./contributions";
+import { runContinuity, scheduleContinuity } from "./continuity";
+import { ConflictError, addNote, createScene, lease, listScenes, readScene, resolveNote, saveScene, setStatus, patchContinuity, LEASE_MS } from "./scenes";
+import { BIBLE_TEMPLATE, readBible, readConfig, roomDir, serial, writeBible, writeConfig } from "./store";
+
+export function projectOf(projectId: string) {
+  roomDir(projectId); // kimlik doğrulaması
+  const p = getDb().select().from(schema.projects).where(eq(schema.projects.id, projectId)).get();
+  if (!p) throw new UserError("Proje bulunamadı.", 404);
+  return p;
+}
+
+export function overview(projectId: string) {
+  projectOf(projectId);
+  const bible = readBible(projectId);
+  return {
+    config: readConfig(projectId),
+    bible: bible || BIBLE_TEMPLATE,
+    bibleIsTemplate: !bible,
+    scenes: listScenes(projectId),
+    beats: listBeats(projectId),
+    leaseMs: LEASE_MS,
+    actionTypes: ACTION_TYPES,
+  };
+}
+
+const author = z.string().trim().min(1, "Önce kim olduğunu seç (Esat / Argiş).").max(60);
+const ep = z.number().int().min(1).max(200);
+const sc = z.number().int().min(1).max(999);
+
+const Action = z.discriminatedUnion("action", [
+  z.object({
+    action: z.literal("config"),
+    author,
+    writers: z.array(z.object({ id: z.string().regex(/^[a-z0-9_-]{1,30}$/), name: z.string().trim().min(1).max(40) })).min(1).max(8).optional(),
+    episodes: z.array(z.object({ n: z.number().int().min(1).max(200), title: z.string().max(120) })).min(1).max(200).optional(),
+    autoContinuity: z.boolean().optional(),
+  }),
+  z.object({ action: z.literal("bible"), author, text: z.string().max(400_000) }),
+  z.object({
+    action: z.literal("create"),
+    author,
+    episode: ep,
+    title: z.string().max(160).default(""),
+    owner: z.string().max(30).optional(),
+    beatId: z.string().max(60).nullish(),
+    content: z.string().max(400_000).optional(),
+  }),
+  z.object({
+    action: z.literal("save"),
+    author,
+    episode: ep,
+    scene: sc,
+    baseHash: z.string().min(4),
+    content: z.string().max(400_000),
+    title: z.string().max(160).optional(),
+    actionType: z.enum(["draft", "dialogue_polish", "structural_edit", "continuity_fix"]).optional(),
+    summary: z.string().max(400).optional(),
+  }),
+  z.object({ action: z.literal("lease"), author, episode: ep, scene: sc, op: z.enum(["acquire", "beat", "release"]), force: z.boolean().optional() }),
+  z.object({
+    action: z.literal("note"),
+    author,
+    episode: ep,
+    scene: sc,
+    kind: z.enum(["yorum", "alternatif", "tempo"]),
+    line: z.number().int().min(0),
+    text: z.string().max(4000).default(""),
+    suggestion: z.string().max(4000).optional(),
+  }),
+  z.object({ action: z.literal("resolve"), author, episode: ep, scene: sc, noteId: z.string(), accept: z.boolean() }),
+  z.object({ action: z.literal("status"), author, episode: ep, scene: sc, status: z.enum(["taslak", "cila", "onayli"]), owner: z.string().max(30).optional() }),
+  z.object({ action: z.literal("check"), author, episode: ep, scene: sc }),
+  z.object({
+    action: z.literal("beat"),
+    author,
+    op: z.discriminatedUnion("op", [
+      z.object({ op: z.literal("add"), episode: ep, title: z.string().max(200), note: z.string().max(4000).optional(), owner: z.string().max(30).optional() }),
+      z.object({
+        op: z.literal("update"),
+        id: z.string(),
+        title: z.string().max(200).optional(),
+        note: z.string().max(4000).optional(),
+        owner: z.string().max(30).optional(),
+        scene: z.number().int().nullable().optional(),
+      }),
+      z.object({ op: z.literal("move"), id: z.string(), episode: ep, index: z.number().int().min(0) }),
+      z.object({ op: z.literal("delete"), id: z.string() }),
+    ]),
+  }),
+]);
+
+export async function act(projectId: string, raw: unknown) {
+  const project = projectOf(projectId);
+  const a = Action.parse(raw);
+  switch (a.action) {
+    case "config": {
+      await serial(projectId, () => {
+        const c = readConfig(projectId);
+        writeConfig(projectId, {
+          writers: a.writers ?? c.writers,
+          episodes: a.episodes ?? c.episodes,
+          autoContinuity: a.autoContinuity ?? c.autoContinuity,
+        });
+      });
+      emit({ type: "writers_room", projectId, what: "config", by: a.author });
+      return { config: readConfig(projectId) };
+    }
+    case "bible":
+      await serial(projectId, () => writeBible(projectId, a.text));
+      emit({ type: "writers_room", projectId, what: "config", by: a.author });
+      return { ok: true };
+    case "create": {
+      const s = await createScene(projectId, a);
+      if (a.beatId) await applyBeatOp(projectId, a.author, { op: "update", id: a.beatId, scene: s.scene }).catch(() => {});
+      if (s.content.trim()) scheduleContinuity(projectId, s.episode, s.scene);
+      return { scene: s };
+    }
+    case "save": {
+      const r = await saveScene(projectId, a.episode, a.scene, a);
+      if (r.contribution) scheduleContinuity(projectId, a.episode, a.scene);
+      return r;
+    }
+    case "lease":
+      return lease(projectId, a.episode, a.scene, a.author, a.op, a.force);
+    case "note":
+      return { scene: await addNote(projectId, a.episode, a.scene, a) };
+    case "resolve": {
+      const s = await resolveNote(projectId, a.episode, a.scene, a);
+      scheduleContinuity(projectId, a.episode, a.scene);
+      return { scene: s };
+    }
+    case "status":
+      return { scene: await setStatus(projectId, a.episode, a.scene, a.author, a.status, a.owner) };
+    case "check": {
+      if (!readScene(projectId, a.episode, a.scene)) throw new UserError("Sahne bulunamadı.", 404);
+      await patchContinuity(projectId, a.episode, a.scene, (c) => ({ ...c.continuity, state: "denetleniyor" }));
+      // Arka planda: yanıt hemen döner, sonuç SSE ile gelir
+      runContinuity(projectId, a.episode, a.scene, project).catch(() => {});
+      return { ok: true };
+    }
+    case "beat":
+      return { beats: await applyBeatOp(projectId, a.author, a.op) };
+  }
+}
+
+/** POST işleyicisi: çakışmada güncel sahneyi de döndürür (birleştirme ekranı için). */
+export async function handleAct(projectId: string, req: Request) {
+  let raw: unknown;
+  try {
+    raw = await req.json();
+  } catch {
+    return NextResponse.json({ error: "İstek gövdesi okunamadı (geçersiz JSON)." }, { status: 400 });
+  }
+  try {
+    return NextResponse.json(await act(projectId, raw));
+  } catch (e) {
+    if (e instanceof ConflictError) return NextResponse.json({ error: e.message, conflict: true, current: e.current }, { status: 409 });
+    return handle(() => {
+      throw e;
+    });
+  }
+}
+
+export function contributionsOf(projectId: string) {
+  projectOf(projectId);
+  const rows = listContributions(projectId);
+  return { contributions: rows.slice().reverse(), summary: summarize(rows) };
+}
