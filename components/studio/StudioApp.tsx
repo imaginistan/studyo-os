@@ -21,6 +21,7 @@ import Atolye2D from "@/components/studio-2d/Atolye2D";
 import StatusLegend from "./StatusLegend";
 import SettingsPanel from "@/components/settings/SettingsPanel";
 import Eserler from "@/components/gallery/Eserler";
+import WritersRoom from "@/components/writers-room/WritersRoom";
 import { SealOverlay } from "@/components/atelier/Seal";
 import FocusWelcome, { type FocusPackInfo } from "@/components/onboarding/FocusWelcome";
 import { JournalBody, useJournal } from "@/components/atelier/Journal";
@@ -90,6 +91,7 @@ export default function StudioApp(p: Props) {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [journalOpen, setJournalOpen] = useState(false);
   const [worksOpen, setWorksOpen] = useState(false);
+  const [roomOpen, setRoomOpen] = useState(false);
   const [tab, setTab] = useState<MobileTab>("atolye");
   const [unread, setUnread] = useState(0);
   const [focus, setFocus] = useState<string | null>(p.initialFocus);
@@ -346,6 +348,7 @@ export default function StudioApp(p: Props) {
         onOpenSettings={() => setSettingsOpen(true)}
         onOpenJournal={() => setJournalOpen((o) => !o)}
         onOpenWorks={() => setWorksOpen(true)}
+        onOpenRoom={() => setRoomOpen(true)}
         onOpenFocus={() => {
           if (mobile) setTab("atolye");
           setWelcomeOpen((o) => !o);
@@ -377,6 +380,7 @@ export default function StudioApp(p: Props) {
               onOpenStudio={() => setStudioOpen({})}
               onOpenSettings={() => setSettingsOpen(true)}
               onOpenWorks={() => setWorksOpen(true)}
+              onOpenRoom={() => setRoomOpen(true)}
               onOpenFocus={() => {
                 setTab("atolye");
                 setWelcomeOpen(true);
@@ -446,6 +450,7 @@ export default function StudioApp(p: Props) {
           }}
         />
       )}
+      {roomOpen && <WritersRoom project={project} onClose={() => setRoomOpen(false)} />}
       {settingsOpen && <SettingsPanel onClose={() => setSettingsOpen(false)} />}
       <SealOverlay />
     </div>
@@ -540,6 +545,7 @@ function StudyoTab({
   onOpenStudio,
   onOpenSettings,
   onOpenWorks,
+  onOpenRoom,
   onOpenFocus,
   focusLabel,
   journal,
@@ -548,6 +554,7 @@ function StudyoTab({
   onOpenStudio: () => void;
   onOpenSettings: () => void;
   onOpenWorks: () => void;
+  onOpenRoom: () => void;
   onOpenFocus: () => void;
   focusLabel: string | null;
   journal: React.ReactNode;
@@ -568,6 +575,10 @@ function StudyoTab({
         <button onClick={onOpenWorks} className="col-span-2 rounded-lg border border-ochre/50 bg-panel px-3 py-3 text-left">
           <span className="block font-serif text-base">{t("works")}</span>
           <span className="text-xs text-ink-muted">{t("worksHint")}</span>
+        </button>
+        <button onClick={onOpenRoom} className="col-span-2 rounded-lg border border-line bg-panel px-3 py-3 text-left">
+          <span className="block font-serif text-base">{t("writersRoom")}</span>
+          <span className="text-xs text-ink-muted">{t("writersRoomHint")}</span>
         </button>
         <button onClick={onOpenStudio} className="rounded-lg border border-line bg-panel px-3 py-3 text-left">
           <span className="block font-serif text-base">{t("agentStudio")}</span>

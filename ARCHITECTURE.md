@@ -67,3 +67,23 @@ studyo-os/
 - **Kolektif Çalışma:** `workspaces` tablosu sayesinde ileride davet linki ile başka sanatçılara kendi odalarını açma.
 - **Vitrin & Kamera Arkası:** `showcase_exports` tablosu ile kilitlenmiş eserleri yapım aşamalarıyla birlikte web'de yayınlama.
 - **Açık Çağrı & Ödül:** `approvals` + `Eleştirel Düşünce Danışmanı` puanlama altyapısı üzerine kurulacak bağımsız kısa film/animasyon ödül jürisi modülü.
+
+---
+
+## 6. Ortak Yazı Odası ve Katkı Defteri (Faz 2 — Kolektif)
+Üst bardaki **Yazı Odası**, iki senaristin (varsayılan: Esat ve Argiş, `oda.json`'dan değiştirilebilir) ve ajanların aynı dizi üzerinde birbirini ezmeden çalıştığı odadır. Veriler veritabanında değil, taşınabilir ve okunabilir dosyalarda durur:
+
+```text
+data/yazi-odasi/<proje-id>/
+├── oda.json              # yazarlar, bölüm sayısı (varsayılan 14) ve adları, otomatik süreklilik anahtarı
+├── series_bible.md       # Dizi İncili: @continuity_supervisor'ın kıyas belgesi
+├── beats.json            # Beat Sheet panosu (kart: bölüm, sıra, sahip [ESAT]/[ARGİŞ]/[ORTAK], bağlı sahne)
+├── sahneler/episode_XX_scene_YY.json   # Fountain metni + version_hash + active_editor + cila notları + süreklilik sonucu
+└── contributions.json    # Katkı Defteri: yalnızca eklenen kayıtlar
+```
+
+- **İyimser kilit:** Her kayıt yazarın başladığı `version_hash`'i taşır; dosya bu arada değiştiyse sunucu 409 döner ve arayüz üç yollu birleştirme ekranını açar (yalnızca bir tarafın değiştirdiği parçalar kendiliğinden seçilir). `active_editor` 90 sn'lik nabızla yaşayan yumuşak kilittir; öbür yazarın ekranında SSE ile anında görünür.
+- **Paylaşım:** Aynı sunucu (tek bilgisayar ya da yerel ağda `http://<ip>:3333`) → kilit ve kayıtlar anında. Ayrı bilgisayarlar → klasör bir eşitleme aracıyla paylaşılır; arayüz 20 sn'de bir dosyaları yeniden okur, çakışmayı yine `version_hash` yakalar.
+- **Çapraz cila:** Cila modunda satıra yorum, alternatif diyalog ya da tempo notu bırakılır; metin değişmez. Kabul edilen alternatif, satırı değiştirir ve katkı öneriyi yazana yazılır.
+- **Süreklilik:** Kayıttan 15 sn sonra `@continuity_supervisor` sahneyi İncil ve önceki sahnelerle kıyaslar (yerel modelde sıraya girer, 6 dk zaman aşımı; model yoksa yazım engellenmez).
+- **Katkı Defteri:** `draft | dialogue_polish | structural_edit | continuity_fix` (yazarın seçtiği) + `beat_sheet | review_note | approval | continuity_check`. Satır sayımı satır bazlı LCS farkıyla yapılır; arayüzden CSV/JSON indirilir.

@@ -20,6 +20,7 @@ interface Props {
   onOpenSettings: () => void;
   onOpenJournal: () => void;
   onOpenWorks: () => void;
+  onOpenRoom: () => void;
   onOpenFocus: () => void;
   /** Logo: ana sayfaya (karşılama kartlarına) dön */
   onHome: () => void;
@@ -141,6 +142,9 @@ export default function TopBar(p: Props) {
         >
           <span className={`size-1.5 rounded-full ${p.focusLabel ? "bg-ochre" : "bg-ink-muted/50"}`} />
           {t("focus")}
+        </button>
+        <button onClick={p.onOpenRoom} className="whitespace-nowrap rounded-md px-3 py-1.5 text-sm text-ink hover:bg-panel-raised">
+          {t("writersRoom")}
         </button>
         <button onClick={p.onOpenWorks} className="whitespace-nowrap rounded-md px-3 py-1.5 text-sm text-ink hover:bg-panel-raised">
           {t("works")}
