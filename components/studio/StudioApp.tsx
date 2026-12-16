@@ -3,7 +3,8 @@
 /**
  * Atölyenin ana kabuğu.
  * Masaüstü: üst bar + sanal atölye (3D/2D) + sağda canlı sohbet.
- * Telefon (<768px): sığ üst bar + tek ekran + alt gezinme (Atölye | Sohbet | Onaylar | Stüdyo); varsayılan 2D.
+ * Telefon (<768px): sığ üst bar + 2D sade oda ekranları (MobileRooms) + odalar arası alt sekmeler;
+ * masaya dokununca tam ekran sohbet; Onaylar, Yazı Odası ve Stüdyo sağ üstteki yazar rozetinden.
  * Canlı veriler /api/events (SSE) üzerinden akar.
  */
 import dynamic from "next/dynamic";
@@ -23,6 +24,8 @@ import SettingsPanel from "@/components/settings/SettingsPanel";
 import Eserler from "@/components/gallery/Eserler";
 import WritersRoom from "@/components/writers-room/WritersRoom";
 import { SealOverlay } from "@/components/atelier/Seal";
+import MobileRooms, { MOBILE_ROOMS, RoomNav, type MobileRoomId } from "./MobileRooms";
+import InstallCard from "./InstallCard";
 import FocusWelcome, { type FocusPackInfo } from "@/components/onboarding/FocusWelcome";
 import { JournalBody, useJournal } from "@/components/atelier/Journal";
 import { api, type Agent, type AgentStatus, type ApprovalRow, type Department, type McpSummary, type Project } from "./types";
@@ -50,7 +53,7 @@ interface Props {
 const LS_PROJECT = "studyo.aktifProje";
 const LS_VIEW = "studyo.gorunum";
 
-type MobileTab = "atolye" | "sohbet" | "yazi" | "onaylar" | "studyo";
+type MobileSheet = "menu" | "onaylar" | "yazi";
 
 function useIsMobile() {
   const [mobile, setMobile] = useState(false);
@@ -92,7 +95,10 @@ export default function StudioApp(p: Props) {
   const [journalOpen, setJournalOpen] = useState(false);
   const [worksOpen, setWorksOpen] = useState(false);
   const [roomOpen, setRoomOpen] = useState(false);
-  const [tab, setTab] = useState<MobileTab>("atolye");
+  const [room, setRoom] = useState<MobileRoomId>("senaryo");
+  const [sheet, setSheet] = useState<MobileSheet | null>(null);
+  const [chatOpen, setChatOpen] = useState(false);
+  const [writer, setWriter] = useState("");
   const [unread, setUnread] = useState(0);
   const [focus, setFocus] = useState<string | null>(p.initialFocus);
   // Karşılama her açılışta (ve logoya tıklayınca) gelir; sahne arkada canlı kalır
@@ -167,15 +173,30 @@ export default function StudioApp(p: Props) {
 
   // Sohbet görünürken okunmamış sayısı sıfır
   useEffect(() => {
-    if (!mobile || tab === "sohbet") setUnread(0);
-  }, [mobile, tab, unread]);
+    if (!mobile || chatOpen) setUnread(0);
+  }, [mobile, chatOpen, unread]);
+  // Yazar rozeti: Yazı Odası'nda seçilen yazarın baş harfleri
+  useEffect(() => {
+    const read = () => setWriter(localStorage.getItem("studyo.yazar") ?? "");
+    read();
+    window.addEventListener("storage", read);
+    window.addEventListener("focus", read);
+    return () => {
+      window.removeEventListener("storage", read);
+      window.removeEventListener("focus", read);
+    };
+  }, [sheet]);
 
   const selectAgent = (id: string | null) => {
+    // Telefonda masaya dokunmak doğrudan o ajanla tam ekran sohbete götürür
+    if (mobile) {
+      setSelectedAgentId(id);
+      if (id) setChatOpen(true);
+      return;
+    }
     setSelectedAgentId((cur) => (cur === id ? null : id));
-    // Telefonda masaya dokunmak doğrudan o ajanla sohbete götürür
-    if (mobile && id) setTab("sohbet");
   };
-  const openApprovals = () => (mobile ? setTab("onaylar") : setApprovalsOpen((o) => !o));
+  const openApprovals = () => (mobile ? (setChatOpen(false), setSheet("onaylar")) : setApprovalsOpen((o) => !o));
 
   const sceneProps = {
     /** arka planı Atmosphere (Diyalektik Takımyıldız) çizer */
@@ -302,7 +323,7 @@ export default function StudioApp(p: Props) {
               setProjects((xs) => [pr, ...xs.filter((x) => x.id !== pr.id)]);
               changeProject(pr.id);
             }
-            if (mobile) setTab("sohbet");
+            if (mobile) setChatOpen(true);
           }}
         />
       )}
@@ -350,11 +371,11 @@ export default function StudioApp(p: Props) {
         onOpenWorks={() => setWorksOpen(true)}
         onOpenRoom={() => setRoomOpen(true)}
         onOpenFocus={() => {
-          if (mobile) setTab("atolye");
+          if (mobile) (setSheet(null), setChatOpen(false));
           setWelcomeOpen((o) => !o);
         }}
         onHome={() => {
-          if (mobile) setTab("atolye");
+          if (mobile) (setSheet(null), setChatOpen(false));
           setDockOpen(false);
           setWelcomeOpen(true);
         }}
@@ -362,33 +383,29 @@ export default function StudioApp(p: Props) {
         journal={journal}
         live={live}
         compact={mobile}
+        onOpenMenu={() => setSheet("menu")}
+        menuInitials={writer.slice(0, 2).toLocaleUpperCase("tr")}
       />
 
       {mobile ? (
         <div className="relative flex min-h-0 flex-1 flex-col">
-          {tab === "atolye" && scene}
-          {tab === "sohbet" && chat}
-          {tab === "yazi" && <WritersRoom project={project} variant="page" />}
-          {tab === "onaylar" && (
-            <ApprovalsPanel
-              variant="page"
-              approvals={approvals}
-              onDecided={(id) => setApprovals((xs) => xs.filter((x) => x.approval.id !== id))}
-            />
-          )}
-          {tab === "studyo" && (
-            <StudyoTab
-              onOpenStudio={() => setStudioOpen({})}
-              onOpenSettings={() => setSettingsOpen(true)}
-              onOpenWorks={() => setWorksOpen(true)}
-              onOpenRoom={() => setTab("yazi")}
-              onOpenFocus={() => {
-                setTab("atolye");
-                setWelcomeOpen(true);
+          {welcomeOpen ? (
+            scene
+          ) : (
+            <MobileRooms
+              room={room}
+              onRoom={setRoom}
+              theme={p.theme}
+              agents={activeAgents}
+              departments={p.departments}
+              statuses={statuses}
+              unread={unread}
+              onOpenAgent={(id) => selectAgent(id)}
+              onAssign={(id) => {
+                setSelectedAgentId(id);
+                setChatOpen(true);
               }}
-              focusLabel={focusPack ? pk(`${focusPack.id}.title`) : null}
-              journal={<JournalBody journal={journal} />}
-              legend={<StatusLegend theme={p.theme} />}
+              onOpenWriting={() => setSheet("yazi")}
             />
           )}
         </div>
@@ -421,14 +438,62 @@ export default function StudioApp(p: Props) {
       )}
 
       {mobile && (
-        <BottomNav
-          tab={tab}
-          onTab={setTab}
-          pending={approvals.length}
-          unread={tab === "sohbet" ? 0 : unread}
-          busy={Object.values(statuses).some((x) => x === "thinking" || x === "working")}
+        <RoomNav
+          room={room}
+          onRoom={(r) => {
+            if (welcomeOpen) skipWelcome();
+            setRoom(r);
+          }}
+          busyRooms={
+            new Set(
+              MOBILE_ROOMS.filter((r) =>
+                activeAgents.some((a) => (r.depts as readonly string[]).includes(a.department) && (statuses[a.id] === "thinking" || statuses[a.id] === "working")),
+              ).map((r) => r.id),
+            )
+          }
         />
       )}
+
+      {/* Telefon: tam ekran sohbet; alt sekmeler örtülür */}
+      {mobile && chatOpen && (
+        <MobileSheet title={null} onBack={() => setChatOpen(false)} backLabel={t("backToAtelier")}>
+          {chat}
+        </MobileSheet>
+      )}
+      {mobile && sheet === "onaylar" && (
+        <MobileSheet title={t("approvalsTitle")} onBack={() => setSheet("menu")} backLabel={t("menuTitle")}>
+          <ApprovalsPanel
+            variant="page"
+            approvals={approvals}
+            onDecided={(id) => setApprovals((xs) => xs.filter((x) => x.approval.id !== id))}
+          />
+        </MobileSheet>
+      )}
+      {mobile && sheet === "yazi" && (
+        <MobileSheet title={null} onBack={() => setSheet(null)} backLabel={t("backToAtelier")}>
+          <WritersRoom project={project} variant="page" />
+        </MobileSheet>
+      )}
+      {mobile && sheet === "menu" && (
+        <MobileSheet title={t("menuTitle")} onBack={() => setSheet(null)} backLabel={t("backToAtelier")}>
+          <StudyoTab
+            pending={approvals.length}
+            onOpenApprovals={() => setSheet("onaylar")}
+            onOpenStudio={() => setStudioOpen({})}
+            onOpenSettings={() => setSettingsOpen(true)}
+            onOpenWorks={() => setWorksOpen(true)}
+            onOpenRoom={() => setSheet("yazi")}
+            onOpenFocus={() => {
+              setSheet(null);
+              setWelcomeOpen(true);
+            }}
+            focusLabel={focusPack ? pk(`${focusPack.id}.title`) : null}
+            journal={<JournalBody journal={journal} />}
+            legend={<StatusLegend theme={p.theme} />}
+          />
+        </MobileSheet>
+      )}
+      {mobile && !welcomeOpen && <InstallCard />}
 
       {studioOpen && (
         <AgentStudio
@@ -458,101 +523,24 @@ export default function StudioApp(p: Props) {
   );
 }
 
-const NAV: { id: MobileTab; label: string; icon: React.ReactNode }[] = [
-  {
-    id: "atolye",
-    label: "Atölye",
-    icon: <path d="M3 10.5 12 4l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" />,
-  },
-  {
-    id: "sohbet",
-    label: "Sohbet",
-    icon: <path d="M4 5h16v11H9l-5 4z" />,
-  },
-  {
-    id: "yazi",
-    label: "Yazı",
-    icon: (
-      <>
-        <path d="M4 20h4L19 9l-4-4L4 16z" />
-        <path d="m13.5 6.5 4 4" />
-      </>
-    ),
-  },
-  {
-    id: "onaylar",
-    label: "Onaylar",
-    icon: (
-      <>
-        <circle cx="12" cy="12" r="8" />
-        <path d="m8.5 12.2 2.4 2.3 4.6-4.8" />
-      </>
-    ),
-  },
-  {
-    id: "studyo",
-    label: "Stüdyo",
-    icon: (
-      <>
-        <path d="M5 4h11l3 3v13H5z" />
-        <path d="M9 9h6M9 13h6M9 17h3" />
-      </>
-    ),
-  },
-];
-
-function BottomNav({
-  tab,
-  onTab,
-  pending,
-  unread,
-  busy,
-}: {
-  tab: MobileTab;
-  onTab: (t: MobileTab) => void;
-  pending: number;
-  unread: number;
-  busy: boolean;
-}) {
-  const t = useTranslations("nav");
+/** Telefonda tam ekran katman: geri çubuğu + içerik; alt sekmelerin üstüne oturur */
+function MobileSheet({ title, onBack, backLabel, children }: { title: string | null; onBack: () => void; backLabel: string; children: React.ReactNode }) {
   return (
-    <nav className="alt-guvenli texture-wood relative z-30 shrink-0 border-t border-line bg-panel" aria-label={t("aria")}>
-      <ul className="grid grid-cols-5">
-        {NAV.map((n) => {
-          const on = tab === n.id;
-          const badge = n.id === "onaylar" ? pending : n.id === "sohbet" ? unread : 0;
-          return (
-            <li key={n.id}>
-              <button
-                onClick={() => onTab(n.id)}
-                aria-current={on ? "page" : undefined}
-                className={`relative flex h-14 w-full flex-col items-center justify-center gap-0.5 text-[11px] transition-colors ${
-                  on ? "text-ink" : "text-ink-muted"
-                }`}
-              >
-                {on && <span className="absolute inset-x-6 top-0 h-0.5 rounded-full bg-accent" />}
-                <svg viewBox="0 0 24 24" className="size-[22px]" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round">
-                  {n.icon}
-                </svg>
-                {t(n.id)}
-                {badge > 0 && (
-                  <span className="absolute left-1/2 top-1.5 ml-2 min-w-4 rounded-full bg-accent px-1 text-[10px] leading-4 text-accent-ink tabular-nums">
-                    {badge > 9 ? "9+" : badge}
-                  </span>
-                )}
-                {n.id === "atolye" && busy && !on && (
-                  <span className="animate-nefes absolute left-1/2 top-2 ml-2.5 size-1.5 rounded-full bg-ochre" />
-                )}
-              </button>
-            </li>
-          );
-        })}
-      </ul>
-    </nav>
+    <div className="fixed inset-0 z-40 flex flex-col bg-bg">
+      <div className="texture-wood ust-guvenli flex min-h-11 shrink-0 items-center gap-2 border-b border-line bg-panel px-2">
+        <button onClick={onBack} className="flex items-center gap-1 rounded-md px-2 py-1.5 text-sm text-ochre">
+          <span aria-hidden>‹</span> {backLabel}
+        </button>
+        {title && <h2 className="ml-1 truncate font-serif text-lg">{title}</h2>}
+      </div>
+      <div className="flex min-h-0 flex-1 flex-col">{children}</div>
+    </div>
   );
 }
 
 function StudyoTab({
+  pending,
+  onOpenApprovals,
   onOpenStudio,
   onOpenSettings,
   onOpenWorks,
@@ -562,6 +550,8 @@ function StudyoTab({
   journal,
   legend,
 }: {
+  pending: number;
+  onOpenApprovals: () => void;
   onOpenStudio: () => void;
   onOpenSettings: () => void;
   onOpenWorks: () => void;
@@ -574,11 +564,14 @@ function StudyoTab({
   const t = useTranslations("studyoTab");
   return (
     <div className="texture-linen min-h-0 flex-1 space-y-5 overflow-y-auto p-4">
-      <section className="rounded-lg border border-line bg-panel p-4">
-        <div className="mb-3 flex items-center justify-between gap-2"><h2 className="font-serif text-xl">{t("journal")}</h2><LangToggle /></div>
-        {journal}
-      </section>
       <section className="grid grid-cols-2 gap-2">
+        <button onClick={onOpenApprovals} className="col-span-2 flex items-center justify-between rounded-lg border border-accent/50 bg-panel px-3 py-3 text-left">
+          <span>
+            <span className="block font-serif text-base">{t("approvals")}</span>
+            <span className="text-xs text-ink-muted">{t("approvalsHint")}</span>
+          </span>
+          {pending > 0 && <span className="rounded-full bg-accent px-2 text-xs leading-5 text-accent-ink tabular-nums">{pending}</span>}
+        </button>
         <button onClick={onOpenFocus} className="col-span-2 rounded-lg border border-line bg-panel px-3 py-3 text-left">
           <span className="block font-serif text-base">{t("focus")}</span>
           <span className="text-xs text-ink-muted">{focusLabel ? t("focusSet", { label: focusLabel }) : t("focusHint")}</span>
@@ -603,6 +596,10 @@ function StudyoTab({
           <span className="block font-serif text-base">{t("system")}</span>
           <span className="text-xs text-ink-muted">{t("systemHint")}</span>
         </a>
+      </section>
+      <section className="rounded-lg border border-line bg-panel p-4">
+        <div className="mb-3 flex items-center justify-between gap-2"><h2 className="font-serif text-xl">{t("journal")}</h2><LangToggle /></div>
+        {journal}
       </section>
       <section className="rounded-lg border border-line bg-panel p-3">{legend}</section>
     </div>

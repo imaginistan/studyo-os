@@ -51,7 +51,8 @@
       "anahtarlar": "Displacement and creative resistance · animated pilot",
       "tribun": "Independent supporters' collective · uncensored fanzine"
     },
-    "writersRoom": "Writers' Room"
+    "writersRoom": "Writers' Room",
+    "menu": "Workshop menu: approvals, writers' room, settings"
   },
   "projectTypes": {
     "film": "Film",
@@ -88,7 +89,10 @@
     "tapDesk": "Tap a desk to talk to that agent.",
     "lounge": "Lounge corner",
     "prodCorner": "Production corner · lights, camera, screens",
-    "mural": "IMAGINATION TO POWER"
+    "mural": "IMAGINATION TO POWER",
+    "backToAtelier": "Studio",
+    "approvalsTitle": "Approvals",
+    "menuTitle": "Workshop"
   },
   "nav": {
     "aria": "Main navigation",
@@ -112,7 +116,9 @@
     "system": "System status",
     "systemHint": "Database, MCP servers, configuration",
     "writersRoom": "Writers' Room",
-    "writersRoomHint": "Beat board, scenes, polish pass and contribution ledger"
+    "writersRoomHint": "Beat board, scenes, polish pass and contribution ledger",
+    "approvals": "Approval Center",
+    "approvalsHint": "Critical work is waiting for your approval."
   },
   "manifesto": {
     "button": "Manifesto",
@@ -1076,5 +1082,44 @@
       "yanlis": "False alarm"
     },
     "verdictWhy": "Why is it a false alarm? (optional; the Continuity Supervisor learns from it)"
+  },
+  "mobileRooms": {
+    "navAria": "Rooms",
+    "deskCount": "{n} desks · {k, plural, =0 {all at rest} other {# working}}",
+    "assign": "Give a desk work",
+    "swipeTo": "swipe: {room} room",
+    "councilNote": "Council note",
+    "writingRoom": "Writers' Room",
+    "writingRoomHint": "Beat board, scenes, series bible, contribution ledger",
+    "tab": {
+      "konsey": "Council",
+      "senaryo": "Script",
+      "gorsel": "Visual",
+      "ses": "Sound·Edit",
+      "yayin": "Publish",
+      "yapim": "Production"
+    },
+    "quote": {
+      "konsey": "First the question, then the form.",
+      "senaryo": "What's missing isn't a scene, it's silence.",
+      "gorsel": "Light is an idea, not illumination.",
+      "ses": "The cut begins where the sound ends.",
+      "yayin": "Not news: testimony.",
+      "yapim": "Time is a material too."
+    }
+  },
+  "install": {
+    "title": "Add to home screen",
+    "sub": "studyo-os.org · web app",
+    "b1": "Opens full screen from the home screen, no browser bar.",
+    "b2": "It stays on the studio computer or USB stick; the phone only connects.",
+    "b3": "No install, no store, no fee.",
+    "add": "Add to home screen",
+    "later": "Not now",
+    "ok": "OK",
+    "iosStep1": "Tap the Share button in Safari's bottom bar.",
+    "iosStep2": "Choose \"Add to Home Screen\", then \"Add\".",
+    "androidStep1": "Open the ⋮ menu at the browser's top right.",
+    "androidStep2": "Choose \"Add to Home screen\" or \"Install app\"."
   }
 }

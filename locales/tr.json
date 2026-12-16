@@ -51,7 +51,8 @@
       "anahtarlar": "Yerinden edilme ve yaratıcı direniş · animasyon pilotu",
       "tribun": "Bağımsız taraftar topluluğu · sansürsüz fanzin"
     },
-    "writersRoom": "Yazı Odası"
+    "writersRoom": "Yazı Odası",
+    "menu": "Stüdyo menüsü: onaylar, yazı odası, ayarlar"
   },
   "projectTypes": {
     "film": "Film",
@@ -88,7 +89,10 @@
     "tapDesk": "Bir masaya dokun, o ajanla konuş.",
     "lounge": "Dinlenme köşesi",
     "prodCorner": "Prodüksiyon köşesi · ışık, kamera, ekranlar",
-    "mural": "HAYAL GÜCÜ İKTİDARA"
+    "mural": "HAYAL GÜCÜ İKTİDARA",
+    "backToAtelier": "Atölye",
+    "approvalsTitle": "Onaylar",
+    "menuTitle": "Stüdyo"
   },
   "nav": {
     "aria": "Ana gezinme",
@@ -112,7 +116,9 @@
     "system": "Sistem durumu",
     "systemHint": "Veritabanı, MCP sunucuları, yapılandırma",
     "writersRoom": "Yazı Odası",
-    "writersRoomHint": "Beat panosu, sahneler, cila ve katkı defteri"
+    "writersRoomHint": "Beat panosu, sahneler, cila ve katkı defteri",
+    "approvals": "Onay Merkezi",
+    "approvalsHint": "Kritik işler senin onayını bekliyor."
   },
   "manifesto": {
     "button": "Manifesto",
@@ -1076,5 +1082,44 @@
       "yanlis": "Yanlış alarm"
     },
     "verdictWhy": "Neden yanlış alarm? (isteğe bağlı; Devamlılık Sorumlusu bundan öğrenir)"
+  },
+  "mobileRooms": {
+    "navAria": "Odalar",
+    "deskCount": "{n} masa · {k, plural, =0 {şu an hepsi masada} other {# masa çalışıyor}}",
+    "assign": "Masaya iş ver",
+    "swipeTo": "kaydır: {room} odası",
+    "councilNote": "Konsey notu",
+    "writingRoom": "Yazı Odası",
+    "writingRoomHint": "Beat panosu, sahneler, dizi incili, katkı defteri",
+    "tab": {
+      "konsey": "Konsey",
+      "senaryo": "Senaryo",
+      "gorsel": "Görsel",
+      "ses": "Ses·Kurgu",
+      "yayin": "Yayın",
+      "yapim": "Yapım"
+    },
+    "quote": {
+      "konsey": "Önce soru, sonra biçim.",
+      "senaryo": "Eksik olan sahne değil, sessizlik.",
+      "gorsel": "Işık bir fikirdir, aydınlatma değil.",
+      "ses": "Kurgu, sesin bittiği yerde başlar.",
+      "yayin": "Haber değil, tanıklık.",
+      "yapim": "Zaman da bir malzemedir."
+    }
+  },
+  "install": {
+    "title": "Ana ekrana ekle",
+    "sub": "studyo-os.org · web uygulaması",
+    "b1": "Ana ekrandan tam ekran açılır, tarayıcı çubuğu yok.",
+    "b2": "Atölye bilgisayarında ya da USB'de kalır; telefon yalnızca bağlanır.",
+    "b3": "Kurulum yok, mağaza yok, ücret yok.",
+    "add": "Ana ekrana ekle",
+    "later": "Şimdi değil",
+    "ok": "Tamam",
+    "iosStep1": "Safari'nin alt çubuğunda Paylaş düğmesine dokun.",
+    "iosStep2": "\"Ana Ekrana Ekle\"yi seç, sonra \"Ekle\".",
+    "androidStep1": "Tarayıcının sağ üstündeki ⋮ menüsünü aç.",
+    "androidStep2": "\"Ana ekrana ekle\" ya da \"Uygulamayı yükle\"yi seç."
   }
 }
