@@ -11,7 +11,7 @@
 **A sovereign, local-first production studio for displaced and independent creators: film, animation and cultural publishing, run by a team of AI agents on a laptop without a GPU, and owned entirely by the people who use it.**
 
 > **Lead creators:** Esat Kaya & Ahmet Argiş
-> **Live showcase:** [studyo-os.org](https://studyo-os.org) · **Source:** [github.com/kayaesatt-byte/studyo-os](https://github.com/kayaesatt-byte/studyo-os)
+> **Live showcase:** [studyo-os.org](https://studyo-os.org) · **Source:** [github.com/imaginistan/studyo-os](https://github.com/imaginistan/studyo-os)
 > Free software under the GNU AGPLv3. Every work you make with it belongs to you alone.
 
 ---
@@ -86,7 +86,7 @@ Design documents: [ARCHITECTURE.md](ARCHITECTURE.md) · [MODEL_STACK_2026.md](MO
 Requirements: Node.js 22+, FFmpeg (optional, for video). No GPU needed.
 
 ```bash
-git clone https://github.com/kayaesatt-byte/studyo-os.git
+git clone https://github.com/imaginistan/studyo-os.git
 cd studyo-os
 ./baslat.sh          # macOS / Linux
 baslat.bat           # Windows

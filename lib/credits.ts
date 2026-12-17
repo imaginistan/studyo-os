@@ -11,4 +11,4 @@ export const SITE = "studyo-os.org";
 export const SITE_URL = `https://${SITE}`;
 
 /** Kaynak kod deposu (herkese açık GitHub). Değişirse yalnızca burayı ve README'leri güncelle. */
-export const REPO_URL = "https://github.com/kayaesatt-byte/studyo-os";
+export const REPO_URL = "https://github.com/imaginistan/studyo-os";

@@ -58,9 +58,9 @@
   "homepage": "https://studyo-os.org",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/kayaesatt-byte/studyo-os.git"
+    "url": "git+https://github.com/imaginistan/studyo-os.git"
   },
   "bugs": {
-    "url": "https://github.com/kayaesatt-byte/studyo-os/issues"
+    "url": "https://github.com/imaginistan/studyo-os/issues"
   }
 }

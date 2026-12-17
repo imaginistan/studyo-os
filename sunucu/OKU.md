@@ -25,7 +25,7 @@ Ubuntu/Debian önerilir. 80, 443 ve 22000 portları açık olmalı (Oracle'da "S
 1. Alan adının DNS'ine bir **A kaydı** ekleyin: `oda` → sunucunun IP adresi (studyo-os.org Vercel'de: Domains → studyo-os.org → DNS Records).
 2. Sunucuda:
    ```bash
-   git clone https://github.com/kayaesatt-byte/studyo-os.git && cd studyo-os
+   git clone https://github.com/imaginistan/studyo-os.git && cd studyo-os
    bash sunucu/kur.sh
    ```
    Betik alan adını, kullanıcı adını ve parolayı sorar; parolanın yalnızca özeti `sunucu/.env`'e yazılır.

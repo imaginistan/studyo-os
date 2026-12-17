@@ -5,7 +5,7 @@
 
 **Yerinden edilmiş ve bağımsız yaratıcılar için taşınabilir, yerel öncelikli, çoklu ajanlı film, animasyon ve kültür-sanat yayın stüdyosu.**
 
-> **Başyaratıcılar:** Esat Kaya & Ahmet Argiş · [studyo-os.org](https://studyo-os.org) · Kaynak: [github.com/kayaesatt-byte/studyo-os](https://github.com/kayaesatt-byte/studyo-os)
+> **Başyaratıcılar:** Esat Kaya & Ahmet Argiş · [studyo-os.org](https://studyo-os.org) · Kaynak: [github.com/imaginistan/studyo-os](https://github.com/imaginistan/studyo-os)
 > Stüdyo OS, GNU AGPLv3 lisansıyla özgür ve açık kaynak olarak sunulan bağımsız film, animasyon ve kültür-sanat yayın stüdyosudur. Onunla ürettiğin her eser yalnızca senindir.
 
 *English: [README.md](README.md) · Arayüz dili: üst bardaki **TR | EN** düğmesi*
@@ -13,7 +13,7 @@
 ## Hızlı Başlangıç
 
 ```bash
-git clone https://github.com/kayaesatt-byte/studyo-os.git
+git clone https://github.com/imaginistan/studyo-os.git
 cd studyo-os
 ./baslat.sh        # macOS / Linux  (Windows: baslat.bat)
 ```
