@@ -8,6 +8,7 @@ import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { api } from "@/components/studio/types";
 import { CREATORS_LINE } from "@/lib/credits";
+import { ByImaginistan } from "@/components/brand/ByImaginistan";
 import { ImageEngineCard, McpPanel, type ImageInfo } from "./McpPanel";
 import { EndpointCard, LightProfileCard, type EndpointInfo } from "./EndpointCard";
 
@@ -182,6 +183,7 @@ export default function SettingsPanel({ onClose, variant = "modal" }: { onClose?
       )}
       <footer className="border-t border-line pt-3 text-center text-xs text-ink-muted">
         <span className="font-serif text-ink">Stüdyo OS</span> · {tc("credit", { names: CREATORS_LINE })} · studyo-os.org · {t("footer")}
+        <div className="mt-2"><ByImaginistan /></div>
       </footer>
     </div>
   );
