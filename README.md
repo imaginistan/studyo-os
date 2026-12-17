@@ -5,6 +5,7 @@
   <a href="LICENSE">AGPL-3.0-or-later</a> ·
   <a href="README.tr.md">Türkçe</a>
 </p>
+<p align="center"><a href="https://imaginistan.org"><img src="public/marka/by-imaginistan.svg" alt="by Imaginistan" width="120"></a></p>
 
 # Stüdyo OS
 

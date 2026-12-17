@@ -1,5 +1,6 @@
 <p align="center"><img src="public/marka/studyo-os-logo.png" alt="Stüdyo OS · Hayal gücü iktidara" width="320"></p>
 <p align="center"><a href="https://studyo-os.org"><b>studyo-os.org</b></a></p>
+<p align="center"><a href="https://imaginistan.org"><img src="public/marka/by-imaginistan.svg" alt="by Imaginistan" width="120"></a></p>
 
 # Stüdyo OS
 
