@@ -62,13 +62,14 @@ function grainTextures(W: number, H: number, opts: ResvgRenderOptions): string[]
   });
 }
 
-function audioArgs(scene: Scene): { inputs: string[]; filter: string | null } {
+/** Sahnenin sade sesi (zemin gürültüsü, kalp atışı) için FFmpeg girdileri; tarayıcı motoru da kullanır. */
+export function audioArgs(scene: Pick<Scene, "durSec" | "fadeIn" | "fadeOut" | "sound">, firstInput = 1): { inputs: string[]; filter: string | null } {
   const s = scene.sound;
   if (!s || (s.bed === "none" && !s.heartbeat)) return { inputs: [], filter: null };
   const d = scene.durSec.toFixed(2);
   const inputs: string[] = [];
   const labels: string[] = [];
-  let k = 1;
+  let k = firstInput;
   if (s.bed !== "none") {
     inputs.push("-f", "lavfi", "-i", `anoisesrc=color=${s.bed}:amplitude=${s.bedLevel.toFixed(3)}:sample_rate=44100:duration=${d}`);
     labels.push(`[${k}:a]lowpass=f=1200[a${k}]`);
@@ -83,7 +84,7 @@ function audioArgs(scene: Scene): { inputs: string[]; filter: string | null } {
     labels.push(`[${k}:a]lowpass=f=160,volume=1.6[a${k}]`);
     k++;
   }
-  const mixIn = labels.map((_, i) => `[a${i + 1}]`).join("");
+  const mixIn = labels.map((_, i) => `[a${i + firstInput}]`).join("");
   const fadeOut = Math.max(0, scene.durSec - Math.max(0.5, scene.fadeOut)).toFixed(2);
   const filter = `${labels.join(";")};${mixIn}amix=inputs=${labels.length}:normalize=0,afade=t=in:d=${Math.max(0.3, scene.fadeIn).toFixed(2)},afade=t=out:st=${fadeOut}:d=${Math.max(0.5, scene.fadeOut).toFixed(2)}[aout]`;
   return { inputs, filter };

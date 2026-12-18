@@ -872,6 +872,12 @@ const MIN_LEN: Record<BlockKind, number> = { image: 8, voice: 3, music: 5, video
 /** Kod Sahnesi bloğunun JSON'u yerine kısa özeti gösterilir. */
 function blockPreview(kind: BlockKind, text: string): string {
   if (kind !== "scene") return text;
+  if (text.trimStart().startsWith("<")) {
+    const title = text.match(/baslik:\s*["'`]([^"'`]{1,80})/)?.[1];
+    const dur = text.match(/sure:\s*([\d.]+)/)?.[1];
+    const note = text.match(/not:\s*["'`]([^"'`]{1,240})/)?.[1];
+    return [title ?? "HTML sahne", dur ? `${dur} sn` : null, "Sinema motoru"].filter(Boolean).join(" · ") + (note ? `\n${note}` : "");
+  }
   try {
     const s = JSON.parse(text) as { title?: string; durSec?: number; layers?: unknown[]; note?: string };
     return [s.title, s.durSec ? `${s.durSec} sn` : null, Array.isArray(s.layers) ? `${s.layers.length} katman` : null].filter(Boolean).join(" · ") + (s.note ? `\n${s.note}` : "");

@@ -198,9 +198,9 @@ export function canvasSize(aspect: Scene["aspect"]): { W: number; H: number } {
   return aspect === "9:16" ? { W: 720, H: 1280 } : aspect === "1:1" ? { W: 1080, H: 1080 } : { W: 1280, H: 720 };
 }
 
-/** Ajan mesajındaki ```sahne bloklarını bulur. */
+/** Ajan mesajındaki ```sahne bloklarını bulur: JSON betik (yedek motor) ya da HTML sahne (Sinema motoru). */
 export function extractSceneBlocks(text: string): string[] {
-  return [...text.matchAll(/```\s*(?:sahne|scene)\s*\n([\s\S]*?)```/gi)].map((m) => m[1].trim()).filter((b) => b.startsWith("{")).slice(0, 3);
+  return [...text.matchAll(/```\s*(?:sahne|scene)\s*\n([\s\S]*?)```/gi)].map((m) => m[1].trim()).filter((b) => b.startsWith("{") || b.startsWith("<")).slice(0, 3);
 }
 
 /** JSON metnini doğrular; hata Türkçe ve kısa döner. */
