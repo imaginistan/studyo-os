@@ -374,12 +374,17 @@
       "video": {
         "label": "Video clip prompt",
         "button": "Generate clip"
+      },
+      "scene": {
+        "label": "Code scene (animation in code)",
+        "button": "Render scene"
       }
     },
     "wait": {
       "voice": "Voicing the lines",
       "music": "Composing music (1-3 minutes on the free cloud)",
       "video": "Generating video clip (1-2 minutes on the free cloud)",
+      "scene": "Rendering the code scene frame by frame (CPU, about 3-4× the scene length)",
       "film": "Editing the animatic (FFmpeg, 1-3 minutes)"
     },
     "stage": {

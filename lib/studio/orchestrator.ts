@@ -34,6 +34,9 @@ import { heroClipUsd, heroImageUsd, heroProvider, lastHero, type HeroInfo } from
 import { extractVoiceBlocks, synthesizeVoice } from "@/lib/media/tts";
 import { extractMusicBlocks, generateMusic } from "@/lib/media/music";
 import { assembleFilm, extractVideoBlocks, generateClip } from "@/lib/media/video";
+import { extractSceneBlocks } from "@/lib/animation/sahne";
+import { generateCodeClip } from "@/lib/animation/klip";
+import { SCENE_CAPABILITY, SCENE_GUIDE } from "@/lib/animation/rehber";
 import { hfToken } from "@/lib/media/hf";
 import { StopError, abortProject, emit, releaseAgents, setAgentStatus, trackRun } from "./events";
 import { cancelPlans, createPlanFromBrief, isProductionBrief, onPlanApproval, planRunning } from "./production";
@@ -391,6 +394,7 @@ async function capabilitiesText(agent: Agent): Promise<string> {
     "- Seslendirme/dublaj: BAĞLI (Edge-TTS, ücretsiz, iki Türkçe ses: Emel kadın, Ahmet erkek; perde ve hızla karakterler ayrışır). \`\`\`seslendirme bloğundaki replikler gerçek .mp3 olur.",
     `- Müzik: BAĞLI (açık kaynak ACE-Step, Hugging Face${token ? "" : "; anahtarsız kota çok küçük, olmazsa geçici yerel ambiyans çıkar"}). \`\`\`muzik bloğuyla tarif edilir, "Müziği üret" düğmesiyle oluşur.`,
     `- Üretken video klip: BAĞLI (LTX-Video, Hugging Face, ${token ? "4" : "2"} saniyelik klipler; ${img.hero.id ? `daha iyisi için onaylı ${img.hero.name} ${img.hero.clipModel}, 5 sn ${img.hero.clipCost}` : "daha iyisi için onaylı Hero API bağlanabilir: Higgsfield ya da fal.ai"}). Görsellerin altındaki "Klibe dönüştür" düğmesi bir görseli klibe çevirir. \`\`\`video bloğuyla tarif edilir.`,
+    SCENE_CAPABILITY,
     "- Kurgu: BAĞLI (FFmpeg). Eserler → 'Animatik / Film oluştur' projedeki görselleri Ken Burns hareketi, geçişler, başlık kartı, seslendirme, müzik ve altyazıyla .mp4 yapar.",
     "- Sonuçlar nerede: onay bekleyenler 'Onay Merkezi'nde; onaylanan metinler, görseller, sesler, müzikler ve videolar 'Eserler'de (telefonda Stüdyo → Eserler).",
     "",
@@ -402,6 +406,7 @@ async function capabilitiesText(agent: Agent): Promise<string> {
     blocks.push("Çıktın bir görüntü tarif ediyorsa en sona en fazla 2 adet şu blok ekle (istem İngilizce, tek paragraf, somut: konu, kompozisyon, ışık, renk, doku, kamera):\n```gorsel\n<English image prompt>\n```");
   if (agent.id === "storyboard_animator" || agent.id === "dop" || agent.id === "editor")
     blocks.push("Hareketli bir çekim öneriyorsan en fazla 1 adet şu blok ekle (İngilizce, kamera hareketi + konu + ışık, tek cümle):\n```video\n<English motion prompt>\n```");
+  if (agent.id === "storyboard_animator" || agent.id === "editor") blocks.push(SCENE_GUIDE);
   if (agent.id === "sound_designer" || agent.id === "dialogue_doctor" || agent.department === "writers")
     blocks.push("Seslendirilecek replik ya da anlatım varsa en sona şu blok ekle; her satır 'KARAKTER (kadın/erkek, yaş, ton): replik' biçiminde, anlatım için ANLATICI. Bu blok otomatik olarak gerçek Türkçe ses dosyasına dönüşür:\n```seslendirme\nANLATICI: ...\nHÜSREV (erkek, yaşlı, yorgun): ...\n```");
   if (agent.id === "composer" || agent.id === "sound_designer")
@@ -1277,12 +1282,13 @@ export async function produceImage(input: {
   return { ok: true, messageId: pending.id };
 }
 
-export type MediaJob = "voice" | "music" | "video" | "film";
+export type MediaJob = "voice" | "music" | "video" | "scene" | "film";
 
 const MEDIA_LABEL: Record<MediaJob, { name: string; who: string }> = {
   voice: { name: "Seslendirme", who: "sound_designer" },
   music: { name: "Müzik", who: "composer" },
   video: { name: "Video klip", who: "storyboard_animator" },
+  scene: { name: "Kod sahnesi", who: "storyboard_animator" },
   film: { name: "Animatik", who: "editor" },
 };
 
@@ -1309,7 +1315,7 @@ export async function produceMedia(input: {
   if (input.messageId) {
     const m = db().select().from(schema.messages).where(eq(schema.messages.id, input.messageId)).get();
     if (!m) throw new UserError("Mesaj bulunamadı.");
-    const pick = input.kind === "voice" ? extractVoiceBlocks : input.kind === "music" ? extractMusicBlocks : extractVideoBlocks;
+    const pick = input.kind === "voice" ? extractVoiceBlocks : input.kind === "music" ? extractMusicBlocks : input.kind === "scene" ? extractSceneBlocks : extractVideoBlocks;
     text = pick(m.content)[input.index ?? 0] ?? "";
     agentId = m.senderId;
   }
@@ -1329,7 +1335,7 @@ export async function produceMedia(input: {
   }
 
   setAgentStatus(who, "working", input.projectId);
-  const visual = input.kind === "video" || input.kind === "film";
+  const visual = input.kind === "video" || input.kind === "scene" || input.kind === "film";
   const pending = insertMessage({
     projectId: input.projectId,
     senderType: "agent",
@@ -1340,6 +1346,7 @@ export async function produceMedia(input: {
   const job = (async () => {
     if (input.kind === "voice") return synthesizeVoice({ script: text, projectId: input.projectId, agentId: who, sourceMessageId: input.messageId ?? null });
     if (input.kind === "music") return generateMusic({ block: text, projectId: input.projectId, agentId: who, sourceMessageId: input.messageId ?? null });
+    if (input.kind === "scene") return generateCodeClip({ script: text, projectId: input.projectId, agentId: who, sourceMessageId: input.messageId ?? null });
     if (input.kind === "video")
       return generateClip({ prompt: text, hero: input.hero, projectId: input.projectId, agentId: who, sourceMessageId: input.messageId ?? null, imageFile: sourceImage ? imagePath(sourceImage) : null, imageId: sourceImage?.id ?? null });
     return assembleFilm({ projectId: input.projectId, projectName: project.title, agentId: who });
