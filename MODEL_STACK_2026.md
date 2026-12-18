@@ -65,4 +65,4 @@ Aylık sabit çoklu abonelikler yerine; günlük üretimin tamamı yerel açık 
 Eğer kullanıcının bilgisayarında güçlü GPU yoksa (veya 8GB altı VRAM varsa):
 1. Arayüz otomatik olarak **2D Hafif Mod**a geçebilir.
 2. Metin için ücretsiz/düşük maliyetli API veya hafif yerel modeller kullanılır.
-3. Görsel için `FLUX.2 [klein] 4B` veya ücretsiz bulut kotaları; ses için CPU tabanlı `Pocket TTS`; animasyon için `HyperFrames + FFmpeg` (GPU gerektirmez) devreye girer.
+3. Görsel için `FLUX.2 [klein] 4B` veya ücretsiz bulut kotaları; ses için CPU tabanlı `Pocket TTS`; animasyon için **Kod Sahnesi** (ajanın yazdığı HTML/Three.js sahne, başsız Chrome + FFmpeg; GPU gerektirmez, bkz. ARCHITECTURE.md §7) devreye girer. Jenerik, harita/iz, nesne-ışık ve tipografi sahneleri bu yolla ücretsiz ve tekrarlanabilir üretilir; yüz oyunculuğu gereken sahneler üretken video modellerinde kalır.

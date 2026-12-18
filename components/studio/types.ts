@@ -88,7 +88,7 @@ export interface MessageAttachments {
   imageId?: string;
   /** Ses / müzik / video mesajı */
   mediaId?: string;
-  mediaKind?: "voice" | "music" | "video" | "film";
+  mediaKind?: "voice" | "music" | "video" | "scene" | "film";
   subtitles?: boolean;
   prompt?: string;
   pending?: boolean;
