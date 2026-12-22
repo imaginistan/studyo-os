@@ -292,8 +292,15 @@ export function constraintDeck(): ConstraintCard[] {
 export function drawConstraints(projectType: string, n = 2): ConstraintCard[] {
   const area = projectType === "magazine" ? "edebiyat" : "film";
   const deck = constraintDeck().filter((c) => c.alan === "hepsi" || c.alan === area || (area === "film" && c.alan === "belgesel"));
+  // Belgeselde önce belgesel kartları çekilir; kalan yer öteki kartlarla dolar
+  const first = projectType === "documentary" ? deck.filter((c) => c.alan === "belgesel") : [];
   const pool = [...deck];
   const out: ConstraintCard[] = [];
+  if (first.length && n > 0) {
+    const [card] = first.splice(Math.floor(Math.random() * first.length), 1);
+    out.push(card);
+    pool.splice(pool.indexOf(card), 1);
+  }
   while (pool.length && out.length < n) out.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
   return out;
 }

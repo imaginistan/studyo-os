@@ -23,6 +23,7 @@ import StatusLegend from "./StatusLegend";
 import SettingsPanel from "@/components/settings/SettingsPanel";
 import Eserler from "@/components/gallery/Eserler";
 import WritersRoom from "@/components/writers-room/WritersRoom";
+import DocumentaryDesk from "@/components/documentary/DocumentaryDesk";
 import { SealOverlay } from "@/components/atelier/Seal";
 import MobileRooms, { MOBILE_ROOMS, RoomNav, type MobileRoomId } from "./MobileRooms";
 import InstallCard from "./InstallCard";
@@ -53,7 +54,7 @@ interface Props {
 const LS_PROJECT = "studyo.aktifProje";
 const LS_VIEW = "studyo.gorunum";
 
-type MobileSheet = "menu" | "onaylar" | "yazi";
+type MobileSheet = "menu" | "onaylar" | "yazi" | "belgesel";
 
 function useIsMobile() {
   const [mobile, setMobile] = useState(false);
@@ -95,6 +96,7 @@ export default function StudioApp(p: Props) {
   const [journalOpen, setJournalOpen] = useState(false);
   const [worksOpen, setWorksOpen] = useState(false);
   const [roomOpen, setRoomOpen] = useState(false);
+  const [documentaryOpen, setDocumentaryOpen] = useState(false);
   const [room, setRoom] = useState<MobileRoomId>("senaryo");
   const [sheet, setSheet] = useState<MobileSheet | null>(null);
   const [chatOpen, setChatOpen] = useState(false);
@@ -265,6 +267,11 @@ export default function StudioApp(p: Props) {
             t("noProject")
           )}
         </div>
+        {!mobile && !welcomeOpen && project?.type === "documentary" && (
+          <button onClick={() => setDocumentaryOpen(true)} className="pointer-events-auto shrink-0 rounded-md bg-accent px-3 py-2 text-xs text-accent-ink hover:opacity-90">
+            {t("documentary")}
+          </button>
+        )}
         {!welcomeOpen && focus !== null && (
           <div className="pointer-events-auto relative mr-auto shrink-0">
             <button
@@ -474,6 +481,11 @@ export default function StudioApp(p: Props) {
           <WritersRoom project={project} variant="page" />
         </MobileSheet>
       )}
+      {mobile && sheet === "belgesel" && project?.type === "documentary" && (
+        <MobileSheet title={null} onBack={() => setSheet(null)} backLabel={t("backToAtelier")}>
+          <DocumentaryDesk key={project.id} project={project} variant="page" onOpenApprovals={() => setSheet("onaylar")} />
+        </MobileSheet>
+      )}
       {mobile && sheet === "menu" && (
         <MobileSheet title={t("menuTitle")} onBack={() => setSheet(null)} backLabel={t("backToAtelier")}>
           <StudyoTab
@@ -483,6 +495,7 @@ export default function StudioApp(p: Props) {
             onOpenSettings={() => setSettingsOpen(true)}
             onOpenWorks={() => setWorksOpen(true)}
             onOpenRoom={() => setSheet("yazi")}
+            onOpenDocumentary={project?.type === "documentary" ? () => setSheet("belgesel") : undefined}
             onOpenFocus={() => {
               setSheet(null);
               setWelcomeOpen(true);
@@ -517,6 +530,17 @@ export default function StudioApp(p: Props) {
         />
       )}
       {roomOpen && <WritersRoom project={project} onClose={() => setRoomOpen(false)} />}
+      {!mobile && documentaryOpen && project?.type === "documentary" && (
+        <DocumentaryDesk
+          key={project.id}
+          project={project}
+          onClose={() => setDocumentaryOpen(false)}
+          onOpenApprovals={() => {
+            setDocumentaryOpen(false);
+            setApprovalsOpen(true);
+          }}
+        />
+      )}
       {settingsOpen && <SettingsPanel onClose={() => setSettingsOpen(false)} />}
       <SealOverlay />
     </div>
@@ -545,6 +569,7 @@ function StudyoTab({
   onOpenSettings,
   onOpenWorks,
   onOpenRoom,
+  onOpenDocumentary,
   onOpenFocus,
   focusLabel,
   journal,
@@ -556,6 +581,7 @@ function StudyoTab({
   onOpenSettings: () => void;
   onOpenWorks: () => void;
   onOpenRoom: () => void;
+  onOpenDocumentary?: () => void;
   onOpenFocus: () => void;
   focusLabel: string | null;
   journal: React.ReactNode;
@@ -580,6 +606,12 @@ function StudyoTab({
           <span className="block font-serif text-base">{t("works")}</span>
           <span className="text-xs text-ink-muted">{t("worksHint")}</span>
         </button>
+        {onOpenDocumentary && (
+          <button onClick={onOpenDocumentary} className="col-span-2 rounded-lg border border-ochre/50 bg-panel px-3 py-3 text-left">
+            <span className="block font-serif text-base">{t("documentary")}</span>
+            <span className="text-xs text-ink-muted">{t("documentaryHint")}</span>
+          </button>
+        )}
         <button onClick={onOpenRoom} className="col-span-2 rounded-lg border border-line bg-panel px-3 py-3 text-left">
           <span className="block font-serif text-base">{t("writersRoom")}</span>
           <span className="text-xs text-ink-muted">{t("writersRoomHint")}</span>

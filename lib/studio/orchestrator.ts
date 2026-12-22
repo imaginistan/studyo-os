@@ -29,6 +29,7 @@ import {
 import type { ProviderId } from "@/lib/llm/settings";
 import { SECURITY_ID, TECH_ID, reportMarkdown, securityReport, serviceReport } from "./diagnostics";
 import { UserError } from "./service";
+import { DOCUMENTARY_ONLY } from "@/lib/documentary/store";
 import { engineStatus, extractImagePrompts, findImage, generateImage, imagePath } from "@/lib/media/images";
 import { heroClipUsd, heroImageUsd, heroProvider, lastHero, type HeroInfo } from "@/lib/media/hero";
 import { extractVoiceBlocks, synthesizeVoice } from "@/lib/media/tts";
@@ -66,6 +67,17 @@ interface TaskOutput {
   gatekeeperWaivedAt?: number;
   sealedAt?: string;
   lockedBy?: "approval" | "gatekeeper";
+  /** Belgesel Masası'ndan başlatılan işlerin ayarı; revizyonda ve yeniden denemede de geçerli kalır */
+  desk?: DeskOptions;
+}
+
+export interface DeskOptions {
+  /** Ajanın kendi ayarı yerine: çıktı Onay Merkezi'ne düşsün mü */
+  approval?: boolean;
+  /** Bu iş için model katmanı (ör. kaynak ve olgu denetimi derin modelle) */
+  tier?: "tier_auteur";
+  /** false: tez-antitez-sentez turu atlanır (masada itiraz ayrı bir adımdır) */
+  dialectic?: boolean;
 }
 
 /* ---------------- yardımcılar ---------------- */
@@ -421,7 +433,7 @@ export function handleUserMessage(projectId: string, agentId: string, content: s
   const run =
     agentId === DIRECTOR_ID && isPracticalQuestion(content)
       ? runHelpDesk(projectId, content)
-      : agentId === DIRECTOR_ID && isProductionBrief(content)
+      : agentId === DIRECTOR_ID && isProductionBrief(content) && projectById(projectId)?.type !== "documentary"
       ? createPlanFromBrief(projectId, content).then(() => undefined)
       : agentId === DIRECTOR_ID
       ? runDirector(projectId, content)
@@ -680,7 +692,7 @@ async function runDirector(projectId: string, content: string, retryOf?: string)
 
 /* ---------------- Ajan görevi ---------------- */
 
-async function runAgentTask(opts: {
+interface AgentTaskInput {
   projectId: string;
   agentId: string;
   title: string;
@@ -690,10 +702,34 @@ async function runAgentTask(opts: {
   revisionOf?: { taskId: string; feedback: string };
   /** Başarısız görevi aynı kayıtla yeniden dene */
   retryOf?: string;
-}) {
-  const agent = agentById(opts.agentId);
+  desk?: DeskOptions;
+  /** Görev kaydı açılır açılmaz (ilk model çağrısından önce) çağrılır */
+  onTask?: (taskId: string) => void;
+}
+
+/** Bu süreçte gerçekten çalışan görevler: kayıtta "çalışıyor" görünüp burada olmayan iş yarıda kalmıştır. */
+const runningTasks: Set<string> = ((globalThis as { __studyoGorevler?: Set<string> }).__studyoGorevler ??= new Set());
+export const isTaskRunning = (taskId: string) => runningTasks.has(taskId);
+
+async function runAgentTask(opts: AgentTaskInput) {
+  let id = "";
+  try {
+    await runTask({
+      ...opts,
+      onTask: (taskId) => {
+        runningTasks.add((id = taskId));
+        opts.onTask?.(taskId);
+      },
+    });
+  } finally {
+    runningTasks.delete(id);
+  }
+}
+
+async function runTask(opts: AgentTaskInput) {
+  const base = agentById(opts.agentId);
   const project = projectById(opts.projectId);
-  if (!agent || !project) return;
+  if (!base || !project) return;
 
   let task: Task;
   if (opts.revisionOf || opts.retryOf) {
@@ -704,16 +740,18 @@ async function runAgentTask(opts: {
       .insert(schema.tasks)
       .values({
         projectId: opts.projectId,
-        assignedAgentId: agent.id,
+        assignedAgentId: base.id,
         parentTaskId: opts.parentTaskId ?? null,
         title: opts.title.slice(0, 120),
         status: "working",
-        outputJson: { brief: opts.brief, versions: [] },
+        outputJson: { brief: opts.brief, versions: [], ...(opts.desk ? { desk: opts.desk } : {}) },
       })
       .returning()
       .get();
   }
+  opts.onTask?.(task.id);
   const o = out(task);
+  const agent: Agent = o.desk?.tier ? { ...base, modelTier: o.desk.tier } : base;
   const last = o.versions.at(-1);
   if (!opts.revisionOf && !opts.retryOf)
     recordLineage({ projectId: project.id, taskId: task.id, agentId: agent.id, kind: "seed", title: task.title, content: o.brief ?? task.title });
@@ -728,7 +766,7 @@ async function runAgentTask(opts: {
   }
 
   const system = buildSystem(agent, project, await capabilitiesText(agent), `${task.title}\n${o.brief}`);
-  const dialectic = !opts.revisionOf && !opts.retryOf && dialecticFor(agent, project.mode);
+  const dialectic = !opts.revisionOf && !opts.retryOf && o.desk?.dialectic !== false && dialecticFor(agent, project.mode);
   let res = await streamReply({
     projectId: opts.projectId,
     agent,
@@ -746,7 +784,7 @@ async function runAgentTask(opts: {
 
   const versions = [...o.versions, { n: o.versions.length + 1, content: res.text.trim(), messageId: res.messageId, model: res.label, at: now() }];
 
-  if (agent.requiresApproval) {
+  if (o.desk?.approval ?? agent.requiresApproval) {
     const approval = db()
       .insert(schema.approvals)
       .values({
@@ -771,6 +809,22 @@ async function runAgentTask(opts: {
     await produceMedia({ projectId: opts.projectId, kind: "voice", messageId: res.messageId, index: 0 }).catch((e) =>
       console.warn("[Stüdyo OS] Otomatik seslendirme başlatılamadı:", (e as Error).message),
     );
+}
+
+/** Belgesel Masası gibi sıralı hatlar için: görevi başlatır, kaydın kimliğini hemen döndürür. */
+export function startAgentTask(opts: { projectId: string; agentId: string; title: string; brief: string; desk?: DeskOptions }): string {
+  const a = agentById(opts.agentId);
+  if (!a?.isActive) throw new UserError(`Bu adım için gereken ajan (${a?.name ?? opts.agentId}) atölyede yok ya da pasif. Ajan Stüdyosu'ndan etkinleştir.`);
+  let taskId = "";
+  runAgentTask({ ...opts, onTask: (id) => (taskId = id) }).catch((e) => {
+    setAgentStatus(opts.agentId, "idle", opts.projectId);
+    if (taskId) saveTask(taskId, { status: "failed" });
+    if (isStop(e)) return;
+    console.error("[Stüdyo OS] Belgesel görevi hatası:", e);
+    systemNote(opts.projectId, `**${a.name}** görevi yarıda kaldı: ${(e as Error)?.message?.slice(0, 200) || "bilinmeyen hata"}.`, a.id, { kind: "error" });
+  });
+  if (!taskId) throw new UserError("Görev başlatılamadı.");
+  return taskId;
 }
 
 /* ---------------- Diyalektik: Tez → Antitez → Sentez (Auteur) ---------------- */
@@ -891,6 +945,11 @@ async function onPayloadApproval(approval: Approval) {
   if (!pl.projectId) return;
   if (pl.kind === "plan_run") {
     onPlanApproval(String((pl as { planId?: string }).planId ?? ""), approval.status === "approved");
+    return;
+  }
+  if (pl.kind === "belgesel_final") {
+    const { onFinalDecision } = await import("@/lib/documentary/desk");
+    await onFinalDecision(approval);
     return;
   }
   if (approval.status !== "approved") {
@@ -1304,6 +1363,7 @@ export async function produceMedia(input: {
 }): Promise<{ ok: boolean; messageId?: string; queuedForApproval?: boolean }> {
   const project = projectById(input.projectId);
   if (!project) throw new UserError("Proje bulunamadı.");
+  if (input.kind === "film" && project.type === "documentary") throw new UserError(DOCUMENTARY_ONLY);
   let text = input.text?.trim() ?? "";
   let agentId: string | null = input.agentId ?? null;
   if (input.messageId) {

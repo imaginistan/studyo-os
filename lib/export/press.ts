@@ -307,7 +307,7 @@ type Verified = { text: string; status: "Doğrulandı" | "Kısmen" | "Doğrulanm
 
 function verify(s: string): Verified {
   const l = s.toLocaleLowerCase("tr");
-  const status: Verified["status"] = /doğrulanamad|yanlış|teyit edilemed|çürütül|uydurma/.test(l)
+  const status: Verified["status"] = /doğrulanamad|doğrulanmad|yanlış|teyit edilemed|çürütül|uydurma/.test(l)
     ? "Doğrulanmadı"
     : /kısmen|tartışmalı|çelişkili/.test(l)
       ? "Kısmen"

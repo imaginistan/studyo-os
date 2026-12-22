@@ -66,7 +66,7 @@ export async function createShowcase(projectId: string) {
   if (!project) throw new UserError("Proje bulunamadı", 404);
   const sealed = works(projectId);
   const images = listImages(projectId);
-  const media = listMedia(projectId);
+  const media = listMedia(projectId).filter((m) => !m.draft);
   if (!sealed.length && !images.length && !media.length)
     throw new UserError("Pakete girecek bir şey yok: önce Onay Merkezi'nden en az bir işi onayla (mühürle) ya da bir görsel üret.");
 

@@ -11,6 +11,7 @@ const FILE = path.join(path.dirname(paths.db), "harcama.jsonl");
 
 /** Milyon token başına dolar: [girdi, çıktı] */
 const CLAUDE_PRICES: Record<string, [number, number]> = {
+  "claude-opus-5-6": [4, 20],
   "claude-opus-5-5": [4, 20],
   "claude-sonnet-5-5": [2, 10],
   "claude-haiku-5-5": [0.1, 0.5],

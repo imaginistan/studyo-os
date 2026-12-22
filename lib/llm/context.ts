@@ -77,7 +77,11 @@ export function buildSystem(agent: Agent, project: { title: string; type: string
   const sections = [
     `# Kimlik\nSen Stüdyo OS'ta "${agent.name}" (${agent.roleTitle}) rolündesin.\n${agent.systemPrompt}`,
     `# Çalışma kuralları\n- ${langRule}\n- Kurucuya (stüdyonun sahibi) bir meslektaş gibi, sade ve net konuş; klişe ve vaazdan kaçın.\n- Markdown kullan ama abartma; başlıklar kısa olsun.\n- Kendi uzmanlığının dışına taşma; gerekiyorsa ilgili ajanı @kısa_ad ile an.\n- ${MODE_TEXT[project.mode as keyof typeof MODE_TEXT] ?? MODE_TEXT.AUTEUR}`,
-    `# Aktif proje\n"${project.title}" (tür: ${project.type}, mod: ${project.mode})`,
+    `# Aktif proje\n"${project.title}" (tür: ${project.type}, mod: ${project.mode})${
+      project.type === "documentary"
+        ? "\nBu bir belgesel: kaynağı olmayan bilgiyi olgu gibi yazma, kaynak ve alıntı uydurma. Emin olmadığın her olguyu [DOĞRULANACAK] diye işaretle."
+        : ""
+    }`,
   ];
   if (manifesto.trim())
     sections.push(

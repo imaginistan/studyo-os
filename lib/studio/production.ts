@@ -24,6 +24,7 @@ import { resolveModel, withModel } from "@/lib/llm/router";
 import { claudeCost, recordCost } from "@/lib/studio/costs";
 import { StopError, emit, setAgentStatus } from "./events";
 import { UserError } from "./service";
+import { DOCUMENTARY_ONLY, isDocumentary } from "@/lib/documentary/store";
 import { generateImage, imagePath, findImage, IMAGE_DIR, type ImageMeta } from "@/lib/media/images";
 import { heroProvider } from "@/lib/media/hero";
 import { higgsClip, higgsCliReady, higgsImageRef, higgsMusic, higgsSfx, higgsSpeech } from "@/lib/media/higgsfield";
@@ -271,6 +272,7 @@ async function estimate(plan: ShotPlan, total: number): Promise<{ route: "hero" 
 /** Brif → plan mesajı. Ajanlara serbest iş dağıtmaz; tek, kilitli plan çıkar. */
 export async function createPlanFromBrief(projectId: string, brief: string): Promise<PlanRecord> {
   const db = getDb();
+  if (isDocumentary(projectId)) throw new UserError(DOCUMENTARY_ONLY);
   const pending = db
     .insert(schema.messages)
     .values({ projectId, senderType: "agent", senderId: DIRECTOR_ID, content: "Çekim planını yazıyorum: sahneler, süreler, ortak görsel dil, dış ses ve müzik tek bir planda.", attachmentsJson: { kind: "plan_pending" } })
@@ -322,6 +324,7 @@ export async function createPlanFromBrief(projectId: string, brief: string): Pro
 export function requestPlanRun(planId: string): { queuedForApproval: boolean } {
   const rec = readPlan(planId);
   if (!rec) throw new UserError("Plan bulunamadı.");
+  if (isDocumentary(rec.projectId)) throw new UserError(DOCUMENTARY_ONLY);
   if (rec.status === "üretiliyor") throw new UserError("Bu plan zaten üretiliyor.");
   // Ücretsiz yol ya da ücretli her şey zaten üretilmişse (ör. yalnızca kurgu yarım kaldıysa) onaysız sürer
   const paidLeft =
