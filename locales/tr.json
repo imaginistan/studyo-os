@@ -14,7 +14,8 @@
     "creating": "Oluşturuluyor…",
     "select": "Seç",
     "loading": "Okunuyor…",
-    "credit": "Başyaratıcılar: {names}"
+    "credit": "Başyaratıcılar: {names}",
+    "byCollective": "by {name}"
   },
   "topbar": {
     "home": "Ana sayfa: masanı seç",
