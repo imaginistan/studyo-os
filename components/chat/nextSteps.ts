@@ -75,6 +75,10 @@ const STEPS: Record<string, NextStep[]> = {
   layout_designer: [{ label: "Dağıtıma geç", agentId: "distribution_strategist", prompt: "Bu sayının yayın ve dağıtım planını çıkar." }],
   distribution_strategist: [{ label: "Kısa video", agentId: "short_form_writer", prompt: "Bu içerik için 30 saniyelik bir sosyal medya videosu metni yaz." }],
   // Yapım
+  documentary_producer: [
+    { label: "Araştırmaya geç", agentId: "researcher", prompt: "Bu belgesel sorusu için iddia tablosu çıkar: her iddiaya en az iki bağımsız kaynak, kaynak türü ve teyit durumu." },
+    { label: "İtiraz et", agentId: "philosopher_critic", prompt: "Bu belgeselin sorusuna ve bakış açısına itiraz et: neyi görmüyor, kimin sesi eksik?" },
+  ],
   first_ad: [
     { label: "Bütçe kontrolü", agentId: "producer_gatekeeper", prompt: "Bu dökümden bütçe tablosu çıkar ve riskli kalemleri işaretle." },
     { label: "Fon sunumu", agentId: "producer_gatekeeper", prompt: "Bu proje için festival/fon pitch deck taslağı hazırla." },

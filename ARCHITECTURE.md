@@ -91,3 +91,16 @@ data/yazi-odasi/<proje-id>/
 - **Telefonda yazı:** Dar ekranda alt gezinmede "Yazı" sekmesi odayı tam sayfa açar. Beat panosu tek bölüm gösterir (bölüm çipleri, kartlarda ↑ ↓ ve "bölüme taşı"); sahne masası "Metin" ve "Notlar & süreklilik" sekmelerine bölünür. Görsel işler masaüstünde kalır, senaryo telefonda tam çalışır.
 - **Oda öğrenir (`lib/writers-room/learning.ts`):** Kabul edilen ya da bırakılan her alternatif satır `data/dataset/preferences.jsonl`'e chosen/rejected çifti olarak düşer; "diyalog cilası" kayıtlarının eski→yeni satırları da (model çağrısı olmadan). Öneri bir ajandan geldiyse karar o ajanın Evrim Hafızası'na tek cümlelik ilke olarak yazılır; yazarlar arası kabul edilen öneriler `@dialogue_doctor`'a ortak diyalog zevki olarak öğretilir. Süreklilik uyarısına "Haklı / Yanlış alarm" hükmü `@continuity_supervisor`'a neyin gerçek çelişki olduğunu öğretir.
 - **"@dialogue_doctor'a sor":** Cila modunda bir satır için ajan, kısıt destesinden çekilen bir kartla zorlanarak tek alternatif yazar (açıklayıcı değil, itiraz); sonuç birkaç dakika içinde imzalı not olarak düşer, kararı yine ona ders olur.
+
+---
+
+## 7. Belgesel Masası (`lib/documentary/`)
+Belgesel türündeki projelerde dokuz adım sırayla açılır: soru → araştırma → itiraz → tretman → malzeme → ek sahneler → kurgu ve olgu denetimi → final → dağıtım.
+
+- **Durum:** `documentaries` tablosunda proje başına tek JSON. Adım durumu saklanmaz; her okumada görevlerden ve kapılardan hesaplanır (`desk.ts`).
+- **Kaynak kapısı:** Bir iddia, kurucunun açıp "gördüm" dediği en az iki bağımsız kaynakla doğrulanır. Aynı yayıncı ya da aynı site tek kaynaktır. Tek kaynaklı iddia yalnızca atıfla kullanılabilir ya da filmden çıkarılır. Ajanlar kaynak önerir, görüldü işaretleyemez.
+- **Rıza ve telif kapısı:** Röportajda rıza ve rızanın kaydı, her malzemede kullanım hakkı aranır.
+- **Olgu kapısı:** Her bölüm bir iddiaya bağlanır ya da yorum olarak işaretlenir; Araştırmacı hepsini yeniden denetler. Bölüm, iddia, kaynak ya da deşifre değişirse o bölümün denetimi düşer (`gates.ts`).
+- **Final:** `render.ts` filmi FFmpeg ile CPU'da kurar, yapay görüntüyü ekranda etiketler, süre, ses, siyah ekran, sessizlik, altyazı ve harf denetimi yapar. Son onaya kadar film "denetim kopyası"dır, Vitrin Paketi'ne girmez. Tek tıkla film yolları belgeselde kapalıdır.
+- **Deşifre:** `scripts/desifre.py` (faster-whisper, CPU). Kayıt bilgisayardan çıkmaz. Kurulu değilse deşifre elle yapıştırılır.
+- **Testler:** `npm test`.
