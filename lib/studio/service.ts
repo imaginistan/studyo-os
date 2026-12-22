@@ -30,7 +30,7 @@ function workspaceId(): string {
 
 export const ProjectInput = z.object({
   title: z.string().trim().min(1, "Proje adı boş olamaz").max(120),
-  type: z.enum(["film", "animation", "short_social", "magazine"]),
+  type: z.enum(["film", "animation", "documentary", "short_social", "magazine"]),
   mode: z.enum(["AUTEUR", "YAYIN"]).default("AUTEUR"),
 });
 

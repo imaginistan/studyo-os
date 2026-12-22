@@ -20,7 +20,7 @@
 
 The tools that independent storytellers depend on are being enclosed. Writing, editing, voice, image and distribution are moving into a handful of cloud platforms that rent intelligence by the month, train on what creators upload, decide what can be said, and disappear the day the business model changes. For a filmmaker in exile, a journalist working under censorship or a fanzine collective on a stadium terrace, that is not a convenience problem. It is a question of who is allowed to make culture at all.
 
-Stüdyo OS is our answer. It is a complete creative studio that fits in **one folder**: copy it to a USB stick, plug it into any computer, and a council of 24 specialist agents (director, dramaturg, screenwriter, animator, editor, magazine editor, composer, producer, critic) is ready to work, offline, on a free local model. Nothing leaves the machine unless the creator approves it. Nothing the creator makes is owned by us.
+Stüdyo OS is our answer. It is a complete creative studio that fits in **one folder**: copy it to a USB stick, plug it into any computer, and a council of 25 specialist agents (director, dramaturg, screenwriter, animator, editor, magazine editor, composer, producer, critic) is ready to work, offline, on a free local model. Nothing leaves the machine unless the creator approves it. Nothing the creator makes is owned by us.
 
 Three principles shape every line of code:
 
@@ -39,11 +39,12 @@ Stüdyo OS is a working prototype (about 21,000 lines of TypeScript), used daily
 | Capability | What it does |
 |---|---|
 | **Virtual atelier** | An isometric 3D studio (Three.js) with rooms for Screenwriting, Visual Art & Cinema, Culture Magazine, Music & Sound, Production, Technical Service and a Creative Council. A 2D light mode opens automatically on weak hardware and phones. |
-| **24-agent orchestration** | The Chief Director splits a brief into up to four tasks and runs departments in parallel; responses stream live. Talk to any agent with `@name`. |
+| **25-agent orchestration** | The Chief Director splits a brief into up to four tasks and runs departments in parallel; responses stream live. Talk to any agent with `@name`. |
 | **Model-agnostic AI layer** | One `Base URL + API key + model` setting reaches any OpenAI-compatible engine: Ollama, LM Studio, llama.cpp (offline) or OpenRouter, Groq, DeepSeek (open models). A *light local profile* is tuned for old laptops without a GPU. |
 | **Taste Engine (3-layer memory)** | Manifesto in every agent's context; approvals and rejections saved as DPO/LoRA-ready `chosen/rejected` pairs; lessons and per-agent *learned principles* that evolve with use. |
 | **Human-in-the-loop** | An Approval Center for every sensitive output and every paid generation. A Producer (Gatekeeper) agent steps in at the third revision. |
 | **Free media pipeline** | Edge-TTS voice-over, FFmpeg editing (titles, Ken Burns, crossfades, ducking, Turkish subtitles), free Hugging Face image/music/video endpoints; paid "hero" APIs are opt-in only. |
+| **Documentary Desk** | A nine-step documentary line with gates enforced on the server: a claim counts as verified only after the filmmaker has opened two independent sources, footage needs recorded consent and usage rights, and every segment is fact-checked again after the cut. Local transcription (faster-whisper), FFmpeg assembly and a technical report run on the CPU. |
 | **Industry-standard exports** | `.fountain` screenplays, pitch decks and magazine PDFs, `.csv` breakdowns, `.mp4` animatics, `.studyo` kit packages, and the serverless **Reading Room**. |
 | **Reading Room (`.html`)** | A single self-contained HTML file (fonts, images and audio embedded) that opens in any browser with no server, carries reader notes, and can end with a **0%-commission support block**: the artist's own Open Collective, Steady, Ko-fi, Stripe or IBAN/QR link and a concrete production goal. |
 | **MCP both ways** | Agents call external MCP tools (each only its own allow-list); Stüdyo OS is itself an MCP server at `http://localhost:3333/api/mcp`. |

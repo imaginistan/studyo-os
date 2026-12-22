@@ -30,7 +30,7 @@ export const projects = sqliteTable(
     id: id(),
     workspaceId: text("workspace_id").notNull().references(() => workspaces.id, { onDelete: "cascade" }),
     title: text("title").notNull(),
-    type: text("type", { enum: ["film", "animation", "short_social", "magazine"] }).notNull(),
+    type: text("type", { enum: ["film", "animation", "documentary", "short_social", "magazine"] }).notNull(),
     mode: text("mode", { enum: ["AUTEUR", "YAYIN"] }).notNull().default("AUTEUR"),
     status: text("status").notNull().default("active"),
     createdAt: createdAt(),
@@ -179,6 +179,16 @@ export const creationLineage = sqliteTable(
   },
   (t) => [index("creation_lineage_project_idx").on(t.projectId, t.createdAt)],
 );
+
+/**
+ * Belgesel Masası: bir belgesel projesinin 9 adımlık hattı, iddia tablosu, röportaj/arşiv kayıtları ve kurgu listesi.
+ * Biçimi lib/documentary/types.ts içindeki DeskState'tir; kapılar her okumada yeniden hesaplanır.
+ */
+export const documentaries = sqliteTable("documentaries", {
+  projectId: text("project_id").primaryKey().references(() => projects.id, { onDelete: "cascade" }),
+  stateJson: text("state_json", { mode: "json" }).notNull(),
+  updatedAt: text("updated_at").notNull().$defaultFn(() => new Date().toISOString()).$onUpdateFn(() => new Date().toISOString()),
+});
 
 export const showcaseExports = sqliteTable("showcase_exports", {
   id: id(),

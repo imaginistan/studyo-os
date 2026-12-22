@@ -94,7 +94,20 @@ data/yazi-odasi/<proje-id>/
 
 ---
 
-## 7. Kod Sahnesi: Kodla Animasyon (CPU, ücretsiz)
+## 7. Belgesel Masası (`lib/documentary/`)
+Belgesel türündeki projelerde dokuz adım sırayla açılır: soru → araştırma → itiraz → tretman → malzeme → ek sahneler → kurgu ve olgu denetimi → final → dağıtım.
+
+- **Durum:** `documentaries` tablosunda proje başına tek JSON. Adım durumu saklanmaz; her okumada görevlerden ve kapılardan hesaplanır (`desk.ts`).
+- **Kaynak kapısı:** Bir iddia, kurucunun açıp "gördüm" dediği en az iki bağımsız kaynakla doğrulanır. Aynı yayıncı ya da aynı site tek kaynaktır. Tek kaynaklı iddia yalnızca atıfla kullanılabilir ya da filmden çıkarılır. Ajanlar kaynak önerir, görüldü işaretleyemez.
+- **Rıza ve telif kapısı:** Röportajda rıza ve rızanın kaydı, her malzemede kullanım hakkı aranır.
+- **Olgu kapısı:** Her bölüm bir iddiaya bağlanır ya da yorum olarak işaretlenir; Araştırmacı hepsini yeniden denetler. Bölüm, iddia, kaynak ya da deşifre değişirse o bölümün denetimi düşer (`gates.ts`).
+- **Final:** `render.ts` filmi FFmpeg ile CPU'da kurar, yapay görüntüyü ekranda etiketler, süre, ses, siyah ekran, sessizlik, altyazı ve harf denetimi yapar. Son onaya kadar film "denetim kopyası"dır, Vitrin Paketi'ne girmez. Tek tıkla film yolları belgeselde kapalıdır.
+- **Deşifre:** `scripts/desifre.py` (faster-whisper, CPU). Kayıt bilgisayardan çıkmaz. Kurulu değilse deşifre elle yapıştırılır.
+- **Testler:** `npm test`.
+
+---
+
+## 8. Kod Sahnesi: Kodla Animasyon (CPU, ücretsiz)
 Modeller artık animasyonu kodla iyi yazabiliyor. Stüdyo OS bunu bir üretim hattına çevirir: ajan (varsayılan `@storyboard_animator`, ayrıca `@editor`) sahneyi sohbete bir ` ```sahne ` bloğu olarak yazar, kurucu **"Sahneyi çiz"** der, sahne kare kare çizilip `.mp4` olur ve `data/exports/videolar/`'a `engine: "kod"` olarak düşer. Bu yüzden Eserler → **Animatik / Film oluştur** kurgusuna hiçbir değişiklik olmadan girer. Sahnenin kaynağı `data/exports/sahneler/<id>.html|json` olarak saklanır (düzenlenip yeniden çizilebilir).
 
 ```text

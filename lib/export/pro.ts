@@ -5,6 +5,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { UserError } from "@/lib/studio/service";
+import { DOCUMENTARY_ONLY } from "@/lib/documentary/store";
 import { gather } from "./content";
 import { PRO_DIR, type ExportOpts, type ExportResult } from "./common";
 import { exportAnimatic, exportBreakdown, exportFountain, exportPitch, exportStoryboard } from "./film";
@@ -76,6 +77,7 @@ export async function buildExport(projectId: string, kind: string, opts: ExportO
   if (!info) throw new UserError("Bilinmeyen çıktı türü.");
   const mat = gather(projectId);
   if (!mat) throw new UserError("Proje bulunamadı", 404);
+  if (kind === "animatic" && mat.project.type === "documentary") throw new UserError(DOCUMENTARY_ONLY);
   const key = `${projectId}:${kind}`;
   if (running.has(key)) throw new UserError("Bu çıktı zaten hazırlanıyor; birkaç saniye sonra yeniden dene.", 409);
   running.add(key);

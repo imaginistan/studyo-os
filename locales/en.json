@@ -57,6 +57,7 @@
   "projectTypes": {
     "film": "Film",
     "animation": "Animation",
+    "documentary": "Documentary",
     "short_social": "Short form (Reels/TikTok)",
     "magazine": "Magazine issue"
   },
@@ -92,7 +93,8 @@
     "mural": "IMAGINATION TO POWER",
     "backToAtelier": "Studio",
     "approvalsTitle": "Approvals",
-    "menuTitle": "Workshop"
+    "menuTitle": "Workshop",
+    "documentary": "Documentary Desk"
   },
   "nav": {
     "aria": "Main navigation",
@@ -118,7 +120,9 @@
     "writersRoom": "Writers' Room",
     "writersRoomHint": "Beat board, scenes, polish pass and contribution ledger",
     "approvals": "Approval Center",
-    "approvalsHint": "Critical work is waiting for your approval."
+    "approvalsHint": "Critical work is waiting for your approval.",
+    "documentary": "Documentary Desk",
+    "documentaryHint": "Nine steps with source, consent and fact gates"
   },
   "manifesto": {
     "button": "Manifesto",
@@ -738,7 +742,7 @@
     "priority": "Provider priority",
     "auto": "Automatic — by tier (recommended)",
     "first": "{label} first",
-    "perAgent": "To give an agent its own model, write <code>provider/model</code> in the model field in Agent Studio (e.g. <code>ollama/qwen3:14b</code>, <code>anthropic/claude-opus-5-5</code>).",
+    "perAgent": "To give an agent its own model, write <code>provider/model</code> in the model field in Agent Studio (e.g. <code>ollama/qwen3:14b</code>, <code>anthropic/claude-opus-5-6</code>).",
     "monthSpend": "API spend this month:",
     "spendDetail": "Claude {llm} $ · images {image} $ · video {video} $ ({count} paid jobs). An estimate at list price; the exact bill is in the provider's dashboard.",
     "footer": "GNU AGPLv3 free software · works belong to their creators",
@@ -1126,5 +1130,230 @@
     "iosStep2": "Choose \"Add to Home Screen\", then \"Add\".",
     "androidStep1": "Open the ⋮ menu at the browser's top right.",
     "androidStep2": "Choose \"Add to Home screen\" or \"Install app\"."
+  },
+  "documentary": {
+    "title": "Documentary Desk",
+    "steps": "Steps",
+    "openApprovals": "Open the Approval Center",
+    "again": "Run again",
+    "sure": "Yes, run again",
+    "sureCut": "Your manual changes to the cut will be lost.",
+    "sureQuestion": "Research, objection and treatment will be redone; the claim table stays.",
+    "skip": "No extra scenes needed",
+    "parseError": "The agent's output could not be read into the table. Run it again or add the rows by hand.",
+    "inChat": "The output is streaming in the chat.",
+    "interrupted": "The job was interrupted; start it again.",
+    "remove": "Delete",
+    "topic": "What the documentary is about",
+    "topicPh": "What are you curious about, what do you have, who can you talk to?",
+    "status": {
+      "kilitli": "Waiting for the previous step",
+      "hazir": "Ready to start",
+      "calisiyor": "Working",
+      "onayda": "Waiting for your approval",
+      "senin_sirand": "Your turn",
+      "hata": "Not completed",
+      "tamam": "Done"
+    },
+    "step": {
+      "soru": {
+        "title": "Question",
+        "about": "The Documentary Producer turns the topic into a question we cannot answer yet, and writes down what would prove us wrong.",
+        "run": "Find the question"
+      },
+      "arastirma": {
+        "title": "Research",
+        "about": "The Researcher proposes claims and sources. A claim counts as verified once you have opened at least two independent sources and marked them as seen.",
+        "run": "Start the research"
+      },
+      "itiraz": {
+        "title": "Objection",
+        "about": "The Critical Thinking Advisor argues against the film and draws a documentary constraint card.",
+        "run": "Hear the objection"
+      },
+      "tretman": {
+        "title": "Treatment",
+        "about": "The Head Writer reconciles the question and the objection; every section rests on a claim.",
+        "run": "Write the treatment"
+      },
+      "malzeme": {
+        "title": "Footage",
+        "about": "Upload interviews, archive and your own footage. Nothing without recorded consent or usage rights can enter the cut."
+      },
+      "ek_sahne": {
+        "title": "Extra scenes",
+        "about": "The camera, lighting and sound desks suggest missing images and sounds. You can skip this.",
+        "run": "Ask for suggestions"
+      },
+      "kurgu": {
+        "title": "Cut and fact check",
+        "about": "The Editor orders the segments and the Researcher checks each one against the claim table again. If a segment or source changes, its check is void.",
+        "run": "Make a rough cut"
+      },
+      "final": {
+        "title": "Final",
+        "about": "The film is built and the file is measured. You give the final approval; until then it is a review copy and stays out of the Showcase Package."
+      },
+      "dagitim": {
+        "title": "Distribution",
+        "about": "The Distribution Strategist writes the release path and the step for informing the people who appear.",
+        "run": "Draft the plan"
+      }
+    },
+    "gate": {
+      "closed": "Gate passed. It reopens if a related record changes.",
+      "left": "{n, plural, one {# item} other {# items}} left to resolve.",
+      "kaynak": {
+        "title": "Source gate",
+        "ready": "All claims are resolved.",
+        "close": "Approve sources"
+      },
+      "haklar": {
+        "title": "Consent and rights gate",
+        "ready": "Rights are recorded for all footage.",
+        "close": "Approve rights"
+      },
+      "olgu": {
+        "title": "Fact gate",
+        "ready": "Every segment passed the check.",
+        "close": "Approve the cut"
+      }
+    },
+    "problem": {
+      "iddia_yok": "The film needs at least one claim to rest on.",
+      "iddia_acik": "Claim {n} is open: see two independent sources, attribute it or drop it.",
+      "malzeme_yok": "Upload footage or choose to go on without any.",
+      "riza_eksik": "M{n}: consent, or where it is recorded, is missing.",
+      "lisans_eksik": "M{n}: usage rights or their basis are missing.",
+      "kurgu_bos": "The cut has no segments.",
+      "bolum_iddiasiz": "Segment {n}: link it to a claim or mark it as opinion.",
+      "bolum_acik_iddia": "Segment {n}: rests on an unverified or dropped claim.",
+      "bolum_atifsiz": "Segment {n}: an attributed claim is stated as fact. Say according to whom.",
+      "bolum_malzeme": "Segment {n}: its footage is missing or excluded.",
+      "bolum_denetim": "Segment {n}: has not passed the fact check.",
+      "teknik": "There is no current technical report without errors."
+    },
+    "claim": {
+      "no": "Claim {n}",
+      "text": "Statement",
+      "add": "Add claim",
+      "addPh": "A sentence that states a single fact",
+      "independent": "{n, plural, one {# independent source} other {# independent sources}}",
+      "attribute": "Use with attribution",
+      "unattribute": "Remove attribution",
+      "drop": "Drop from the film",
+      "restore": "Restore",
+      "status": {
+        "acik": "Open",
+        "dogrulandi": "Verified",
+        "atif": "Attributed",
+        "cikarildi": "Dropped"
+      }
+    },
+    "source": {
+      "add": "Add source",
+      "title": "Source name",
+      "publisher": "Publisher or institution",
+      "ref": "Link or archive reference",
+      "kindLabel": "Source type",
+      "noRef": "no reference",
+      "seen": "I opened it, it supports the claim",
+      "kind": {
+        "birincil": "Primary",
+        "ikincil": "Secondary",
+        "ucuncul": "Tertiary"
+      }
+    },
+    "material": {
+      "upload": "Upload files",
+      "uploading": "Uploading {name}, {p}%",
+      "uploadFailed": "{name} could not be uploaded. Check the connection and try again.",
+      "none": "This film has no footage to upload",
+      "kindLabel": "Type",
+      "kind": {
+        "roportaj": "Interview",
+        "arsiv": "Archive",
+        "cekim": "Our own footage"
+      },
+      "title": "Name",
+      "person": "Person speaking or appearing",
+      "consent": "The person consented to being in the film",
+      "consentRef": "Record of consent",
+      "consentPh": "signed form, voice recording, email",
+      "licenseLabel": "Usage rights",
+      "license": {
+        "bekliyor": "Not known yet",
+        "kendi": "Ours",
+        "kamu_mali": "Public domain",
+        "lisansli": "Licensed",
+        "izinli": "Permission from the owner"
+      },
+      "licenseRef": "Basis for the rights",
+      "licensePh": "archive, contract, license name",
+      "excluded": "Leave out of the film",
+      "ai": "AI-generated image or sound",
+      "transcribe": "Transcribe",
+      "transcribing": "Transcribing…",
+      "transcript": "Transcript",
+      "transcriptPh": "You can paste SRT or lines like [01:23] text"
+    },
+    "cut": {
+      "check": "Check the facts",
+      "add": "Add segment",
+      "segment": "Segment {n}",
+      "card": "Title card",
+      "view": "Picture",
+      "in": "In (s)",
+      "dur": "Length (s)",
+      "narration": "Narration",
+      "caption": "On-screen text",
+      "claims": "Claims it rests on",
+      "opinion": "Opinion: makes no factual claim",
+      "ok": "Passed",
+      "bad": "Problem",
+      "unchecked": "Not checked",
+      "up": "Move up",
+      "down": "Move down",
+      "override": "Pass with a reason",
+      "overridePh": "Say why it is correct",
+      "by": {
+        "ajan": "Researcher",
+        "kurucu": "Your reason"
+      }
+    },
+    "final": {
+      "look": "Color and music",
+      "ask": "Ask for color and music",
+      "asking": "Preparing suggestions…",
+      "music": "Music",
+      "noMusic": "No music",
+      "noColor": "No color correction.",
+      "color": "Contrast {contrast}, saturation {saturation}, brightness {brightness}, warmth {warmth}.",
+      "resetColor": "Reset color",
+      "musicHint": "Music you generate from the suggestion in the chat appears in the list.",
+      "build": "Build the film",
+      "rebuild": "Rebuild",
+      "building": "Building the film…",
+      "request": "Send for final approval",
+      "stale": "The cut, color or music changed; this film is out of date.",
+      "returned": "The film was not approved: {note}"
+    },
+    "qc": {
+      "title": "Technical report",
+      "sure": "Length",
+      "ses_yok": "No audible sound in the file",
+      "ses_yuksekligi": "Loudness (target -16 LUFS)",
+      "ses_tepe": "Audio peak",
+      "siyah": "Black screen",
+      "sessizlik": "Long silence",
+      "altyazi": "Subtitle lines",
+      "karakter": "Broken characters",
+      "anlatim": "Narration voiced",
+      "level": {
+        "tamam": "Good",
+        "uyari": "Warning",
+        "hata": "Error"
+      }
+    }
   }
 }

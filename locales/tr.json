@@ -57,6 +57,7 @@
   "projectTypes": {
     "film": "Film",
     "animation": "Animasyon",
+    "documentary": "Belgesel",
     "short_social": "Kısa format (Reels/TikTok)",
     "magazine": "Dergi sayısı"
   },
@@ -92,7 +93,8 @@
     "mural": "HAYAL GÜCÜ İKTİDARA",
     "backToAtelier": "Atölye",
     "approvalsTitle": "Onaylar",
-    "menuTitle": "Stüdyo"
+    "menuTitle": "Stüdyo",
+    "documentary": "Belgesel Masası"
   },
   "nav": {
     "aria": "Ana gezinme",
@@ -118,7 +120,9 @@
     "writersRoom": "Yazı Odası",
     "writersRoomHint": "Beat panosu, sahneler, cila ve katkı defteri",
     "approvals": "Onay Merkezi",
-    "approvalsHint": "Kritik işler senin onayını bekliyor."
+    "approvalsHint": "Kritik işler senin onayını bekliyor.",
+    "documentary": "Belgesel Masası",
+    "documentaryHint": "Kaynak, rıza ve olgu kapılarıyla dokuz adım"
   },
   "manifesto": {
     "button": "Manifesto",
@@ -738,7 +742,7 @@
     "priority": "Sağlayıcı önceliği",
     "auto": "Otomatik — katmana göre (önerilen)",
     "first": "Önce {label}",
-    "perAgent": "Bir ajana özel model vermek için Ajan Stüdyosu'nda model alanına <code>saglayici/model</code> yaz (ör. <code>ollama/qwen3:14b</code>, <code>anthropic/claude-opus-5-5</code>).",
+    "perAgent": "Bir ajana özel model vermek için Ajan Stüdyosu'nda model alanına <code>saglayici/model</code> yaz (ör. <code>ollama/qwen3:14b</code>, <code>anthropic/claude-opus-5-6</code>).",
     "monthSpend": "Bu ayki API harcaması:",
     "spendDetail": "Claude {llm} $ · görsel {image} $ · video {video} $ ({count} ücretli işlem). Liste fiyatıyla tahmindir; kesin fatura sağlayıcının panelindedir.",
     "footer": "GNU AGPLv3 özgür yazılım · eserler yaratıcısınındır",
@@ -1126,5 +1130,230 @@
     "iosStep2": "\"Ana Ekrana Ekle\"yi seç, sonra \"Ekle\".",
     "androidStep1": "Tarayıcının sağ üstündeki ⋮ menüsünü aç.",
     "androidStep2": "\"Ana ekrana ekle\" ya da \"Uygulamayı yükle\"yi seç."
+  },
+  "documentary": {
+    "title": "Belgesel Masası",
+    "steps": "Adımlar",
+    "openApprovals": "Onay Merkezi'ni aç",
+    "again": "Yeniden çalıştır",
+    "sure": "Evet, yeniden çalıştır",
+    "sureCut": "Kurguda elle yaptığın değişiklikler silinir.",
+    "sureQuestion": "Araştırma, itiraz ve tretman da yeniden yapılır; iddia tablosu kalır.",
+    "skip": "Ek sahne gerekmiyor",
+    "parseError": "Ajanın çıktısı tabloya aktarılamadı. Yeniden çalıştır ya da satırları elle ekle.",
+    "inChat": "Çıktı sohbette canlı akıyor.",
+    "interrupted": "İş yarıda kaldı; yeniden başlat.",
+    "remove": "Sil",
+    "topic": "Belgeselin konusu",
+    "topicPh": "Neyi merak ediyorsun, elinde ne var, kimlerle konuşabilirsin?",
+    "status": {
+      "kilitli": "Önceki adımı bekliyor",
+      "hazir": "Başlayabilir",
+      "calisiyor": "Çalışıyor",
+      "onayda": "Onayını bekliyor",
+      "senin_sirand": "Sıra sende",
+      "hata": "Tamamlanamadı",
+      "tamam": "Tamam"
+    },
+    "step": {
+      "soru": {
+        "title": "Soru",
+        "about": "Belgesel Yapımcısı konudan cevabını henüz bilmediğimiz bir soru çıkarır ve bizi neyin haksız çıkaracağını yazar.",
+        "run": "Soruyu çıkar"
+      },
+      "arastirma": {
+        "title": "Araştırma",
+        "about": "Araştırmacı iddiaları ve kaynakları önerir. Bir iddia, birbirinden bağımsız en az iki kaynağı açıp gördüğünü işaretlediğinde doğrulanmış sayılır.",
+        "run": "Araştırmayı başlat"
+      },
+      "itiraz": {
+        "title": "İtiraz",
+        "about": "Eleştirel Düşünce Danışmanı filme karşı çıkar ve bir belgesel kısıt kartı çeker.",
+        "run": "İtirazı dinle"
+      },
+      "tretman": {
+        "title": "Tretman",
+        "about": "Başsenarist soruyla itirazı birleştirir; her bölüm bir iddiaya dayanır.",
+        "run": "Tretmanı yazdır"
+      },
+      "malzeme": {
+        "title": "Malzeme",
+        "about": "Röportaj, arşiv ve çekimleri yükle. Rızası ya da kullanım hakkı kayıtlı olmayan malzeme kurguya giremez."
+      },
+      "ek_sahne": {
+        "title": "Ek sahneler",
+        "about": "Görüntü, ışık ve ses masaları eksik kalan görüntü ve sesleri önerir. Atlayabilirsin.",
+        "run": "Önerileri iste"
+      },
+      "kurgu": {
+        "title": "Kurgu ve olgu denetimi",
+        "about": "Kurgu Yönetmeni bölümleri sıralar, Araştırmacı her bölümü iddia tablosuyla yeniden karşılaştırır. Bölüm ya da kaynak değişirse denetim düşer.",
+        "run": "Kaba kurguyu çıkar"
+      },
+      "final": {
+        "title": "Final",
+        "about": "Film kurulur, dosya ölçülür. Son onayı sen verirsin; o zamana kadar film denetim kopyasıdır ve Vitrin Paketi'ne girmez."
+      },
+      "dagitim": {
+        "title": "Dağıtım",
+        "about": "Dağıtım Stratejisti gösterim yolunu ve tanıklara haber verme adımını yazar.",
+        "run": "Planı çıkar"
+      }
+    },
+    "gate": {
+      "closed": "Kapı kapandı. İlgili bir kayıt değişirse yeniden açılır.",
+      "left": "Çözülmesi gereken {n} madde var.",
+      "kaynak": {
+        "title": "Kaynak kapısı",
+        "ready": "Bütün iddialar çözüldü.",
+        "close": "Kaynakları onayla"
+      },
+      "haklar": {
+        "title": "Rıza ve telif kapısı",
+        "ready": "Bütün malzemenin hakları kayıtlı.",
+        "close": "Hakları onayla"
+      },
+      "olgu": {
+        "title": "Olgu kapısı",
+        "ready": "Bütün bölümler denetimden geçti.",
+        "close": "Kurguyu onayla"
+      }
+    },
+    "problem": {
+      "iddia_yok": "Filmin dayanacağı en az bir iddia gerekli.",
+      "iddia_acik": "{n}. iddia açık: iki bağımsız kaynağı gör, atıfla kullan ya da çıkar.",
+      "malzeme_yok": "Malzeme yükle ya da malzemesiz ilerlemeyi seç.",
+      "riza_eksik": "M{n}: rıza ve rızanın nerede kayıtlı olduğu eksik.",
+      "lisans_eksik": "M{n}: kullanım hakkı ya da dayanağı eksik.",
+      "kurgu_bos": "Kurguda bölüm yok.",
+      "bolum_iddiasiz": "{n}. bölüm: bir iddiaya bağla ya da yorum olarak işaretle.",
+      "bolum_acik_iddia": "{n}. bölüm: doğrulanmamış ya da çıkarılmış bir iddiaya dayanıyor.",
+      "bolum_atifsiz": "{n}. bölüm: atıflı iddia kesin bilgi gibi söyleniyor. Kime göre olduğunu yaz.",
+      "bolum_malzeme": "{n}. bölüm: malzemesi yok ya da film dışı bırakılmış.",
+      "bolum_denetim": "{n}. bölüm: olgu denetiminden geçmedi.",
+      "teknik": "Filmin güncel ve hatasız bir teknik raporu yok."
+    },
+    "claim": {
+      "no": "İddia {n}",
+      "text": "Cümle",
+      "add": "İddia ekle",
+      "addPh": "Tek bir olguyu söyleyen bir cümle",
+      "independent": "{n} bağımsız kaynak",
+      "attribute": "Atıfla kullan",
+      "unattribute": "Atıfı kaldır",
+      "drop": "Filmden çıkar",
+      "restore": "Geri al",
+      "status": {
+        "acik": "Açık",
+        "dogrulandi": "Doğrulandı",
+        "atif": "Atıfla",
+        "cikarildi": "Çıkarıldı"
+      }
+    },
+    "source": {
+      "add": "Kaynak ekle",
+      "title": "Kaynağın adı",
+      "publisher": "Yayıncı ya da kurum",
+      "ref": "Bağlantı ya da arşiv künyesi",
+      "kindLabel": "Kaynak türü",
+      "noRef": "künye yok",
+      "seen": "Açtım, iddiayı destekliyor",
+      "kind": {
+        "birincil": "Birincil",
+        "ikincil": "İkincil",
+        "ucuncul": "Üçüncül"
+      }
+    },
+    "material": {
+      "upload": "Dosya yükle",
+      "uploading": "{name} yükleniyor, %{p}",
+      "uploadFailed": "{name} yüklenemedi. Bağlantıyı kontrol edip yeniden dene.",
+      "none": "Bu filmde yüklenecek malzeme yok",
+      "kindLabel": "Tür",
+      "kind": {
+        "roportaj": "Röportaj",
+        "arsiv": "Arşiv",
+        "cekim": "Kendi çekimimiz"
+      },
+      "title": "Ad",
+      "person": "Konuşan ya da görünen kişi",
+      "consent": "Kişi, filmde kullanılmasına rıza verdi",
+      "consentRef": "Rızanın kaydı",
+      "consentPh": "imzalı form, ses kaydı, e-posta",
+      "licenseLabel": "Kullanım hakkı",
+      "license": {
+        "bekliyor": "Henüz belli değil",
+        "kendi": "Bize ait",
+        "kamu_mali": "Kamu malı",
+        "lisansli": "Lisanslı",
+        "izinli": "Hak sahibinden izinli"
+      },
+      "licenseRef": "Hakkın dayanağı",
+      "licensePh": "arşiv, sözleşme, lisans adı",
+      "excluded": "Filmde kullanma",
+      "ai": "Yapay görüntü ya da ses",
+      "transcribe": "Deşifre et",
+      "transcribing": "Deşifre ediliyor…",
+      "transcript": "Deşifre",
+      "transcriptPh": "SRT ya da [01:23] metin biçiminde yapıştırabilirsin"
+    },
+    "cut": {
+      "check": "Olguları denetle",
+      "add": "Bölüm ekle",
+      "segment": "Bölüm {n}",
+      "card": "Yazı kartı",
+      "view": "Görünüm",
+      "in": "Giriş (sn)",
+      "dur": "Süre (sn)",
+      "narration": "Anlatım",
+      "caption": "Ekran yazısı",
+      "claims": "Dayandığı iddialar",
+      "opinion": "Yorum: olgu iddiası taşımıyor",
+      "ok": "Uygun",
+      "bad": "Sorunlu",
+      "unchecked": "Denetlenmedi",
+      "up": "Yukarı taşı",
+      "down": "Aşağı taşı",
+      "override": "Gerekçeyle geçir",
+      "overridePh": "Neden doğru olduğunu yaz",
+      "by": {
+        "ajan": "Araştırmacı",
+        "kurucu": "Senin gerekçen"
+      }
+    },
+    "final": {
+      "look": "Renk ve müzik",
+      "ask": "Renk ve müzik önerisi iste",
+      "asking": "Öneri hazırlanıyor…",
+      "music": "Müzik",
+      "noMusic": "Müziksiz",
+      "noColor": "Renk düzeltmesi yok.",
+      "color": "Kontrast {contrast}, doygunluk {saturation}, parlaklık {brightness}, sıcaklık {warmth}.",
+      "resetColor": "Rengi sıfırla",
+      "musicHint": "Müziği sohbetteki öneriden üretince listede görünür.",
+      "build": "Filmi kur",
+      "rebuild": "Yeniden kur",
+      "building": "Film kuruluyor…",
+      "request": "Son onaya sun",
+      "stale": "Kurgu, renk ya da müzik değişti; film eski.",
+      "returned": "Film onaylanmadı: {note}"
+    },
+    "qc": {
+      "title": "Teknik rapor",
+      "sure": "Süre",
+      "ses_yok": "Dosyada duyulur ses yok",
+      "ses_yuksekligi": "Ses yüksekliği (hedef -16 LUFS)",
+      "ses_tepe": "Ses tepesi",
+      "siyah": "Siyah ekran",
+      "sessizlik": "Uzun sessizlik",
+      "altyazi": "Altyazı satırı",
+      "karakter": "Bozuk harf",
+      "anlatim": "Seslendirilen anlatım",
+      "level": {
+        "tamam": "Uygun",
+        "uyari": "Uyarı",
+        "hata": "Hata"
+      }
+    }
   }
 }

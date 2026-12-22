@@ -50,7 +50,7 @@ export const PROVIDER_INFO: Record<ProviderId, { label: string; envKey: string; 
 /** Varsayılan modeller. Ayarlar ekranından değiştirilebilir; sağlayıcının güncel listesi de oradan çekilebilir. */
 export const DEFAULT_MODELS: Record<ProviderId, Record<Tier, string>> = {
   custom: { tier_auteur: "", tier_balanced: "", tier_fast: "" },
-  anthropic: { tier_auteur: "claude-opus-5-5", tier_balanced: "claude-sonnet-5-5", tier_fast: "claude-haiku-5-5" },
+  anthropic: { tier_auteur: "claude-opus-5-6", tier_balanced: "claude-sonnet-5-5", tier_fast: "claude-haiku-5-5" },
   openrouter: { tier_auteur: "openrouter/auto", tier_balanced: "openrouter/auto", tier_fast: "openrouter/auto" },
   google: { tier_auteur: "gemini-3.1-pro-preview", tier_balanced: "gemini-3.5-flash", tier_fast: "gemini-3.5-flash-lite" },
   // Boş = bilgisayarda kurulu ilk Ollama modeli otomatik seçilir.

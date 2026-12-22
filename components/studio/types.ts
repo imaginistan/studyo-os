@@ -4,7 +4,7 @@ import type { McpSummary } from "@/lib/studio/summary";
 export type { AgentStatus, McpSummary };
 
 export type ModelTier = "tier_auteur" | "tier_balanced" | "tier_fast";
-export type ProjectType = "film" | "animation" | "short_social" | "magazine";
+export type ProjectType = "film" | "animation" | "documentary" | "short_social" | "magazine";
 export type Mode = "AUTEUR" | "YAYIN";
 
 export interface Department {
@@ -171,6 +171,7 @@ export const TIER_INFO: Record<ModelTier, { label: string; hint: string }> = {
 export const PROJECT_TYPES: Record<ProjectType, string> = {
   film: "Film",
   animation: "Animasyon",
+  documentary: "Belgesel",
   short_social: "Kısa format (Reels/TikTok)",
   magazine: "Dergi sayısı",
 };

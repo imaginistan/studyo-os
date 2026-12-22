@@ -17,12 +17,13 @@
     "build": "next build",
     "start": "next start -p 3333",
     "lint": "tsc --noEmit",
+    "test": "tsx --test tests/*.test.ts",
     "db:generate": "drizzle-kit generate",
     "db:init": "tsx scripts/db-init.ts",
     "sahne": "tsx scripts/sahne.ts"
   },
   "dependencies": {
-    "@ai-sdk/anthropic": "^4.0.120",
+    "@ai-sdk/anthropic": "^4.0.127",
     "@ai-sdk/google": "^4.0.139",
     "@ai-sdk/openai-compatible": "^3.0.105",
     "@fontsource-variable/caveat": "^5.3.1",

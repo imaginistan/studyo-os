@@ -35,6 +35,8 @@ export interface MediaMeta {
   subtitles?: string;
   /** Görselden üretilen klipte kaynak görsel (kurguda görselin yerine klip girer) */
   imageId?: string;
+  /** Belgesel: son onayı verilmemiş denetim kopyası (vitrine ve dışa aktarmaya girmez) */
+  draft?: boolean;
   createdAt: string;
 }
 
