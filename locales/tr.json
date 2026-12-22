@@ -378,12 +378,17 @@
       "video": {
         "label": "Video klip istemi",
         "button": "Klibi üret"
+      },
+      "scene": {
+        "label": "Kod sahnesi (kodla animasyon)",
+        "button": "Sahneyi çiz"
       }
     },
     "wait": {
       "voice": "Replikler seslendiriliyor",
       "music": "Müzik besteleniyor (ücretsiz bulutta 1-3 dakika)",
       "video": "Video klip üretiliyor (ücretsiz bulutta 1-2 dakika)",
+      "scene": "Kod sahnesi kare kare çiziliyor (CPU, yaklaşık sahne süresinin 3-4 katı)",
       "film": "Animatik kurgulanıyor (FFmpeg, 1-3 dakika)"
     },
     "stage": {

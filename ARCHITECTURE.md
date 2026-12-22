@@ -104,3 +104,21 @@ Belgesel türündeki projelerde dokuz adım sırayla açılır: soru → araşt�
 - **Final:** `render.ts` filmi FFmpeg ile CPU'da kurar, yapay görüntüyü ekranda etiketler, süre, ses, siyah ekran, sessizlik, altyazı ve harf denetimi yapar. Son onaya kadar film "denetim kopyası"dır, Vitrin Paketi'ne girmez. Tek tıkla film yolları belgeselde kapalıdır.
 - **Deşifre:** `scripts/desifre.py` (faster-whisper, CPU). Kayıt bilgisayardan çıkmaz. Kurulu değilse deşifre elle yapıştırılır.
 - **Testler:** `npm test`.
+
+---
+
+## 8. Kod Sahnesi: Kodla Animasyon (CPU, ücretsiz)
+Modeller artık animasyonu kodla iyi yazabiliyor. Stüdyo OS bunu bir üretim hattına çevirir: ajan (varsayılan `@storyboard_animator`, ayrıca `@editor`) sahneyi sohbete bir ` ```sahne ` bloğu olarak yazar, kurucu **"Sahneyi çiz"** der, sahne kare kare çizilip `.mp4` olur ve `data/exports/videolar/`'a `engine: "kod"` olarak düşer. Bu yüzden Eserler → **Animatik / Film oluştur** kurgusuna hiçbir değişiklik olmadan girer. Sahnenin kaynağı `data/exports/sahneler/<id>.html|json` olarak saklanır (düzenlenip yeniden çizilebilir).
+
+```text
+```sahne (HTML)  →  Sinema motoru: başsız Chrome + Three.js  →  PNG kareler ─┐
+```sahne (JSON)  →  Yedek motor:   SVG → resvg (tarayıcısız)  →  ham kareler ─┴→ FFmpeg (+ zemin sesi, kalp atışı) → .mp4 → Eserler → Animatik
+```
+
+- **Sinema motoru (ana yol, `lib/animation/tarayici.ts`):** Sahne HTML/JS'tir; Three.js ve `atolye` yardımcı kütüphanesi (`lib/animation/calisma-zamani/atolye.js`) hazır gelir: sinematik son işlem (alan derinliği, parıltı, gren, vinyet, renk kayması), kâğıt ve ahşap dokuları, kâğıda emen mürekkep/kan izi, el yazısı, hacimsel ışık hüzmesi, yalnızca ışıkta görünen toz. Jenerik ve tipografi HTML/CSS ile yazılır. GPU yoksa Chrome'un yazılım WebGL'i (SwiftShader) kullanılır; 1080p bir kare birkaç saniye sürebilir, görüntü aynıdır. `STUDYO_GPU=1` donanım hızlandırmayı açar.
+- **Sözleşme:** `Sahne.kur({ baslik, not, sure, fps, en, boy, ses?, hazirla?(), ciz(t) })`. `ciz(t)` yalnızca zamana bağlıdır: `performance.now`, `Date.now`, `requestAnimationFrame` ve `Math.random` sanal saate bağlanır (`calisma-zamani/zaman.js`). Böylece her render aynı filmi verir ve kareler birkaç sayfada paralel çizilir.
+- **Yalıtım:** Sahne sayfası yalnızca `https://sahne.invalid/` altındaki çalışma zamanı dosyalarını (Three.js, atolye, yazı tipleri) ve Eserler'deki görselleri (`/gorsel/<kimlik>`) görür; başka her ağ isteği engellenir, dosya sistemine erişim yoktur.
+- **Chrome:** sistemdeki Chrome/Chromium/Edge ya da `npx playwright-core install chromium` ile indirilen Chromium kullanılır; `STUDYO_CHROME` ile yol verilebilir. Bulunamazsa kullanıcıya kurulum komutu ve yedek motor önerilir; sistem çökmez.
+- **Yedek motor (`lib/animation/sahne.ts`, `render.ts`):** Chrome olmayan bilgisayar ya da küçük yerel modeller için bildirimsel JSON betik (katmanlar, anahtar kareler, ışık konisi, toz, yağmur, mürekkep, iz, gren). Kod çalıştırılmaz, yalnızca okunur.
+- **Yazı tipleri:** Fraunces, Caveat ve Space Grotesk (OFL) `lib/animation/fonts/` içinde gelir; Türkçe harfler (Ç Ğ İ Ö Ş Ü) her iki motorda da sorunsuzdur.
+- **Komut satırı:** `npx tsx scripts/sahne.ts <sahne.html|sahne.json> [çıktı.mp4|kare.png] [--kare 9.5] [--taslak] [--isci 4] [--kadar 5]`. Örnek: `lib/animation/ornekler/kanin-izinde-acilis.html`.

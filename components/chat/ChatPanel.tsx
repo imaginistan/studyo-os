@@ -564,7 +564,7 @@ function MessageItem({
                 {productionBlocks(m.content).map((b) => (
                   <div key={`${b.kind}-${b.index}`} className="mt-2.5 rounded-md border border-dashed border-ochre/50 bg-black/15 px-2.5 py-2">
                     <p className="text-[11px] uppercase tracking-wider text-ochre">{t(`block.${b.kind}.label`)}</p>
-                    <p className="mt-0.5 whitespace-pre-wrap font-mono text-xs leading-relaxed text-ink-muted">{b.text}</p>
+                    <p className="mt-0.5 whitespace-pre-wrap font-mono text-xs leading-relaxed text-ink-muted">{blockPreview(b.kind, b.text)}</p>
                     <div className="mt-2 flex flex-wrap gap-2">
                       <button
                         onClick={() => onMake(m.id, b.kind, b.index)}
@@ -855,18 +855,36 @@ function Waiting({ since, label, queued, retrying, local }: { since: string; lab
   );
 }
 
-type BlockKind = "image" | "voice" | "music" | "video";
+type BlockKind = "image" | "voice" | "music" | "video" | "scene";
 
 const BLOCK_RE: Record<BlockKind, RegExp> = {
   image: /```\s*g[öo]rsel\s*\n([\s\S]*?)```/gi,
   voice: /```\s*seslendirme\s*\n([\s\S]*?)```/gi,
   music: /```\s*m[üu]zik\s*\n([\s\S]*?)```/gi,
   video: /```\s*video\s*\n([\s\S]*?)```/gi,
+  scene: /```\s*(?:sahne|scene)\s*\n([\s\S]*?)```/gi,
 };
 
 
 
-const MIN_LEN: Record<BlockKind, number> = { image: 8, voice: 3, music: 5, video: 8 };
+const MIN_LEN: Record<BlockKind, number> = { image: 8, voice: 3, music: 5, video: 8, scene: 20 };
+
+/** Kod Sahnesi bloğunun JSON'u yerine kısa özeti gösterilir. */
+function blockPreview(kind: BlockKind, text: string): string {
+  if (kind !== "scene") return text;
+  if (text.trimStart().startsWith("<")) {
+    const title = text.match(/baslik:\s*["'`]([^"'`]{1,80})/)?.[1];
+    const dur = text.match(/sure:\s*([\d.]+)/)?.[1];
+    const note = text.match(/not:\s*["'`]([^"'`]{1,240})/)?.[1];
+    return [title ?? "HTML sahne", dur ? `${dur} sn` : null, "Sinema motoru"].filter(Boolean).join(" · ") + (note ? `\n${note}` : "");
+  }
+  try {
+    const s = JSON.parse(text) as { title?: string; durSec?: number; layers?: unknown[]; note?: string };
+    return [s.title, s.durSec ? `${s.durSec} sn` : null, Array.isArray(s.layers) ? `${s.layers.length} katman` : null].filter(Boolean).join(" · ") + (s.note ? `\n${s.note}` : "");
+  } catch {
+    return `${text.slice(0, 160)}…`;
+  }
+}
 
 function productionBlocks(text: string): { kind: BlockKind; index: number; text: string }[] {
   const out: { kind: BlockKind; index: number; text: string }[] = [];
