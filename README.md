@@ -95,6 +95,8 @@ baslat.bat           # Windows
 
 Open http://localhost:3333 and click **TR | EN** in the top bar to switch the interface to English.
 
+By default the studio is reachable only from this computer. To use it from a phone or a co-writer's computer on the same network, turn on **Settings → Phone and co-writer** and pair the device with the code shown there.
+
 Manual setup: `npm install` → `npm run db:init` → `npm run dev`.
 
 **Connect a model (offline, free):**

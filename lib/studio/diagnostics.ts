@@ -11,6 +11,7 @@ import { promisify } from "node:util";
 import { sql } from "drizzle-orm";
 import { getDb, schema } from "@/lib/db";
 import { bootstrap } from "@/lib/bootstrap";
+import { gate } from "@/lib/studio/gate";
 import { DATA_DIR, ROOT, paths } from "@/lib/paths";
 import { missingEnvFor, resolveMcpServer } from "@/lib/config/loader";
 import { PROVIDER_INFO, PROVIDERS, envValue, readSettings, type ProviderId } from "@/lib/llm/settings";
@@ -408,13 +409,20 @@ export function securityReport(): Report {
   }
 
   // 4) Ağ erişimi
-  items.push({
-    area: "Ağ",
-    status: "info",
-    title: "Stüdyo aynı ağdaki cihazlardan açılabiliyor (telefon için).",
-    detail: "Anahtarları yalnızca bu bilgisayardan değiştirmek mümkün; ama ağdaki biri ajanlarla sohbet edebilir ve model kotanı harcayabilir.",
-    fix: "Ortak/güvenmediğin bir ağdaysan baslat.sh yerine `npx next dev -p 3333 -H 127.0.0.1` ile yalnızca bu bilgisayara aç.",
-  });
+  const net = gate()?.ozetle();
+  items.push(
+    net?.vekil
+      ? { area: "Ağ", status: "info", title: "Stüdyo sunucu kurulumunda çalışıyor; girişi öndeki parola koruyor." }
+      : net?.acik
+        ? {
+            area: "Ağ",
+            status: "info",
+            title: `Stüdyo aynı ağdaki eşleştirilmiş cihazlara açık (${net.cihazlar.length} cihaz).`,
+            detail: "Eşleştirilmiş cihaz projeleri görür, ajanlarla konuşur ve onay verebilir. Aynı ağdaki trafik şifreli değildir.",
+            fix: "Ortak ya da güvenmediğin bir ağdaysan Ayarlar → Telefon ve ortak yazar anahtarını kapat.",
+          }
+        : { area: "Ağ", status: "ok", title: "Stüdyo yalnızca bu bilgisayardan açılabiliyor." },
+  );
 
   return { kind: "security", at: new Date().toISOString(), items };
 }

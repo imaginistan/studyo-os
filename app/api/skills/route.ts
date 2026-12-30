@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { body, handle } from "@/lib/studio/http";
 import { UserError } from "@/lib/studio/service";
-import { isLocalRequest } from "@/lib/llm/public";
+import { isLocalRequest } from "@/lib/studio/gate";
 import { deleteSkill, listSkills, saveSkill } from "@/lib/studio/skills";
 
 export const dynamic = "force-dynamic";

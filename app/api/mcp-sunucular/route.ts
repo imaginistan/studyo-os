@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { body, handle } from "@/lib/studio/http";
 import { UserError, listAgents } from "@/lib/studio/service";
-import { isLocalRequest } from "@/lib/llm/public";
+import { isLocalRequest } from "@/lib/studio/gate";
 import { addServer, connect, mcpStatus, removeServer, setEnabled, NATIVE } from "@/lib/mcp/manager";
 import { emit } from "@/lib/studio/events";
 
@@ -30,11 +30,11 @@ const Action = z.discriminatedUnion("action", [
   }),
 ]);
 
-/** Aç/kapat, bağlan (test), ekle, sil. Yapılandırma değişiklikleri yalnızca bu bilgisayardan. */
+/** Aç/kapat, bağlan (test), ekle, sil. Hepsi yalnızca bu bilgisayardan: bağlanmak da program başlatır. */
 export async function POST(req: Request) {
   return handle(async () => {
     const a = Action.parse(await body(req));
-    if (a.action !== "connect" && !isLocalRequest(req))
+    if (!isLocalRequest(req))
       throw new UserError("Güvenlik için MCP ayarları yalnızca stüdyonun çalıştığı bilgisayardan değiştirilebilir.", 403);
     try {
       if (a.action === "toggle") await setEnabled(a.name, a.enabled);

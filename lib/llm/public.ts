@@ -51,16 +51,3 @@ export async function publicSettings() {
     }),
   };
 }
-
-/** Anahtar yazma yalnızca bu bilgisayardan (localhost) yapılabilir. */
-export function isLocalRequest(req: Request): boolean {
-  const host = (req.headers.get("host") ?? "").toLowerCase().replace(/:\d+$/, "");
-  const loop = ["localhost", "127.0.0.1", "[::1]", "::1", "::ffff:127.0.0.1"];
-  if (!loop.includes(host)) return false;
-  // Next.js, isteği yapan soketin adresini x-forwarded-for'a yazar: hepsi yerel olmalı
-  const fwd = (req.headers.get("x-forwarded-for") ?? "")
-    .split(",")
-    .map((x) => x.trim().toLowerCase())
-    .filter(Boolean);
-  return fwd.every((ip) => loop.includes(ip));
-}

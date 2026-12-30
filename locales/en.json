@@ -1044,7 +1044,7 @@
       "syncBody": "Sync this folder between your two computers with Syncthing (free, open source, no cloud) or Nextcloud. You keep writing offline; it syncs when you reconnect.",
       "syncNote": "Each computer writes its own ledger file and beat card files; if you both change the same scene at once, the room catches it and opens the merge screen.",
       "lanTitle": "On the same network (home, studio)",
-      "lanBody": "Argiş opens this address in their browser; locks and saves show up instantly. Nothing to install.",
+      "lanBody": "First turn on access and get a code in Settings → Phone and co-writer. Argiş opens this address and enters the code; locks and saves show up instantly. Nothing to install.",
       "noLan": "This computer doesn't seem to be on a network right now."
     },
     "sync": {
@@ -1350,5 +1350,19 @@
         "hata": "Error"
       }
     }
+  },
+  "pairing": {
+    "title": "Phone and co-writer",
+    "sub": "When this is on, devices you pair on the same network can enter the studio. When it is off, the studio runs only on this computer.",
+    "noLan": "This computer doesn't seem to be on a network right now.",
+    "newCode": "Get a pairing code",
+    "code": "Pairing code",
+    "codeHint": "Open the address above on the phone and enter the code. It works once and lasts 10 minutes.",
+    "trust": "A paired device can see projects, talk to agents and give approvals. Traffic on the local network is not encrypted, so use this at home or in your studio and keep it off on café Wi-Fi.",
+    "remove": "Remove",
+    "pageTitle": "The studio door",
+    "pageBody": "On the computer running the studio, get a pairing code from Settings → Phone and co-writer, then enter it here.",
+    "pageWrong": "The code is wrong or has expired. Get a new one from the computer.",
+    "pageButton": "Come in"
   }
 }
