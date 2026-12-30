@@ -7,6 +7,7 @@
 import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { CREATORS_LINE } from "@/lib/credits";
+import { ByImaginistan } from "@/components/brand/ByImaginistan";
 
 function Body({ text }: { text: string }) {
   const t = useTranslations("manifesto");
@@ -107,6 +108,7 @@ export default function ManifestoButton({ className = "" }: { className?: string
             )}
             <footer className="mt-8 border-t border-[#2a2420]/15 pt-3 text-center text-xs tracking-wide text-[#2a2420]/60">
               Stüdyo OS · {tc("credit", { names: CREATORS_LINE })} · studyo-os.org
+              <div className="mt-2"><ByImaginistan /></div>
             </footer>
           </section>
         </div>

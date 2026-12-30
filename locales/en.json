@@ -14,7 +14,8 @@
     "creating": "Creating…",
     "select": "Select",
     "loading": "Loading…",
-    "credit": "Created by {names}"
+    "credit": "Created by {names}",
+    "byCollective": "by {name}"
   },
   "topbar": {
     "home": "Home: choose your desk",

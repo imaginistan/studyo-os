@@ -6,6 +6,7 @@
 - Lisans geçişi / License change: 2026-12-15 tarihinden önce MIT lisansıyla yayımlanan sürümler, onları edinenler için MIT koşullarında kalır. Bu tarihten sonraki sürümler, telif hakkı sahipleri Esat Kaya ve Ahmet Argiş'in onayıyla AGPL-3.0-or-later ile lisanslanmıştır. / Versions published under the MIT License before 2026-12-15 remain under MIT for those who received them. Later versions are licensed under AGPL-3.0-or-later with the consent of copyright holders Esat Kaya and Ahmet Argiş.
 
 - Resmî adres / Official site: https://studyo-os.org · Kaynak / Source: https://github.com/imaginistan/studyo-os
+- Kolektif / Collective: by Imaginistan · https://imaginistan.org
 
 ```
 Stüdyo OS

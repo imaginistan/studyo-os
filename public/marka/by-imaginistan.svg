@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 60" role="img" aria-label="by Imaginistan">
+  <g fill="#8a8275" stroke="#8a8275">
+    <g transform="translate(4 4) scale(0.137) translate(-60 -40)">
+      <circle cx="213" cy="110" r="52" stroke="none"/>
+      <polygon points="167,183 260,183 260,263.7 167,304.9" stroke="none"/>
+      <polygon points="201,305.9 294,264.6 294,402 201,402" stroke="none"/>
+      <line x1="88" y1="348" x2="372" y2="222" stroke-width="11" fill="none"/>
+    </g>
+    <text x="62" y="39" stroke="none" font-family="Georgia, 'Times New Roman', serif" font-size="27">by <tspan font-weight="bold">Imaginistan</tspan></text>
+  </g>
+</svg>

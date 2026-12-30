@@ -9,6 +9,7 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { api, type Project } from "@/components/studio/types";
 import { CREATORS_LINE } from "@/lib/credits";
+import { ByImaginistan } from "@/components/brand/ByImaginistan";
 
 export interface FocusPackInfo {
   id: "director" | "journalist" | "producer" | "publisher";
@@ -235,6 +236,7 @@ export default function FocusWelcome({
         )}
         <p className="relative mt-3 border-t border-white/10 pt-2 text-center font-serif text-[11px] tracking-wide text-ink-muted">
           Stüdyo OS · {c("credit", { names: CREATORS_LINE })} · studyo-os.org
+          <span className="mt-1.5 block"><ByImaginistan /></span>
         </p>
       </div>
     </section>
