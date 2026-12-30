@@ -2,7 +2,7 @@ import { z } from "zod";
 import { body, handle } from "@/lib/studio/http";
 import { UserError } from "@/lib/studio/service";
 import { listEndpointModels, listProviderModels } from "@/lib/llm/router";
-import { isLocalRequest } from "@/lib/llm/public";
+import { isLocalRequest } from "@/lib/studio/gate";
 import { PROVIDERS, envValue, type ProviderId } from "@/lib/llm/settings";
 
 export const dynamic = "force-dynamic";

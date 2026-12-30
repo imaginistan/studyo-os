@@ -10,7 +10,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
 import { timingSafeEqual } from "node:crypto";
 import { z } from "zod";
-import { isLocalRequest } from "@/lib/llm/public";
+import { isLocalRequest } from "@/lib/studio/gate";
 import { envValue } from "@/lib/llm/settings";
 import { bootstrap } from "@/lib/bootstrap";
 import { listApprovals, listMessages, listProjects, postUserMessage } from "@/lib/studio/service";

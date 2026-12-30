@@ -13,9 +13,9 @@
     "node": ">=22"
   },
   "scripts": {
-    "dev": "next dev -p 3333",
+    "dev": "node scripts/sunucu.mjs",
     "build": "next build",
-    "start": "next start -p 3333",
+    "start": "node scripts/sunucu.mjs --uretim",
     "lint": "tsc --noEmit",
     "test": "tsx --test tests/*.test.ts",
     "tarayici": "node tarayici/derle.mjs",

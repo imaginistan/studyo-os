@@ -1,6 +1,6 @@
 import { handle } from "@/lib/studio/http";
 import { UserError } from "@/lib/studio/service";
-import { isLocalRequest } from "@/lib/llm/public";
+import { isLocalRequest } from "@/lib/studio/gate";
 import { exportKit, installKit, previewKit } from "@/lib/export/kit";
 
 export const dynamic = "force-dynamic";

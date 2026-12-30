@@ -94,7 +94,7 @@ Arayüzden düzenlenen bir ajan `config/agents.json` senkronundan ayrılır (dü
 Kod: `lib/llm/` (yönlendirici, ayarlar, bağlam) · `lib/studio/orchestrator.ts` · `components/settings/` · `components/atelier/` (mühür, günlük).
 
 ### Telefon
-768 px altında alt gezinme çubuğu açılır: **Atölye | Sohbet | Onaylar | Stüdyo**. Varsayılan görünüm 2D hafif mod; tek dokunuşla 3D. Masaya dokununca o ajanla sohbete geçer. Aynı ağdaki telefondan `http://<bilgisayarın-ip>:3333` ile bağlan.
+768 px altında alt gezinme çubuğu açılır: **Atölye | Sohbet | Onaylar | Stüdyo**. Varsayılan görünüm 2D hafif mod; tek dokunuşla 3D. Masaya dokununca o ajanla sohbete geçer. Stüdyo varsayılan olarak yalnızca bu bilgisayardan açılır. Telefondan ya da ortak yazarın bilgisayarından bağlanmak için **Ayarlar → Telefon ve ortak yazar** anahtarını aç, eşleştirme kodu al, öbür cihazda gösterilen adresi açıp kodu gir.
 
 ## Teknik Servis & Güvenlik (6. Oda)
 
@@ -111,7 +111,7 @@ Ham rapor: `/api/servis` ve `/api/servis?tur=guvenlik` (anahtar değerleri asla 
 
 **MCP istemcisi** (`lib/mcp/manager.ts`): `config/mcp-config.json`'daki sunuculara `@modelcontextprotocol/sdk` ile bağlanır (stdio, Streamable HTTP, SSE). Her ajan yalnızca kendi `allowed_mcps` listesindeki araçları görür. Ayarlar → **MCP Bağlantıları** panelinde her sunucunun canlı durumu, Bağlan düğmesi, aç/kapat anahtarı ve yeni sunucu ekleme formu var. `memory`, `comfyui` ve `fal_media` yerleşik köprüdür (karşılarında gerçek bir MCP sunucusu yok). `filesystem` aracıyla ajanlar `data/` içini okuyabilir ama yalnızca `data/exports/` altına yazabilir. Yerel modelde ajan başına en fazla 6 araç verilir (Ayarlar'dan değiştirilebilir).
 
-**Dışa açık MCP sunucusu:** `http://localhost:3333/api/mcp` (Streamable HTTP). Araçlar: `delegate_to_director`, `get_project_status`, `list_approvals`, `list_projects`. Yalnızca bu bilgisayardan erişilir; başka makineden bağlanmak için `.env.local`'e `STUDYO_MCP_TOKEN=<en az 16 karakter>` yaz ve `Authorization: Bearer <token>` gönder.
+**Dışa açık MCP sunucusu:** `http://localhost:3333/api/mcp` (Streamable HTTP). Araçlar: `delegate_to_director`, `get_project_status`, `list_approvals`, `list_projects`. Yalnızca bu bilgisayardan erişilir; başka makineden bağlanmak için ağ erişimini aç, `.env.local`'e `STUDYO_MCP_TOKEN=<en az 16 karakter>` yaz ve `Authorization: Bearer <token>` gönder.
 
 **Görsel hattı** (`lib/media/images.ts`): önce yerel ComfyUI (ücretsiz, `COMFYUI_URL`), yoksa fal.ai (FLUX schnell, `FAL_KEY`). fal.ai ile her görsel önce **Onay Merkezi**'ne düşer. Hiçbir motor yoksa sistem çökmez; Teknik Servis "Hafif Mod" ve "onaylı bulut" seçeneklerini sohbete yazar. Görsel ajanları yanıtlarına ```` ```gorsel ```` istem blokları ekler; her bloğun altında **Görseli üret** düğmesi çıkar. Video ve müzik üretimi bu sürümde bağlı değil (ajanlar yazılı tarif üretir).
 

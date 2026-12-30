@@ -1044,7 +1044,7 @@
       "syncBody": "Bu klasörü Syncthing (ücretsiz, açık kaynak, bulutsuz) ya da Nextcloud ile ikinizin bilgisayarı arasında eşitleyin. İnternet kesilse de yazarsınız; bağlantı gelince eşitlenir.",
       "syncNote": "Her bilgisayar katkı defterine ve beat kartlarına kendi dosyasından yazar; aynı sahneyi aynı anda değiştirirseniz Yazı Odası çakışmayı yakalar ve birleştirme ekranını açar.",
       "lanTitle": "Aynı ağdaysanız (ev, atölye)",
-      "lanBody": "Argiş kendi tarayıcısında bu adresi açsın; kilitler ve kayıtlar anında görünür. Kurulum gerekmez.",
+      "lanBody": "Önce Ayarlar → Telefon ve ortak yazar bölümünden erişimi aç ve kod al. Argiş bu adresi açıp kodu girsin; kilitler ve kayıtlar anında görünür. Kurulum gerekmez.",
       "noLan": "Bu bilgisayar şu an bir ağa bağlı görünmüyor."
     },
     "sync": {
@@ -1350,5 +1350,19 @@
         "hata": "Hata"
       }
     }
+  },
+  "pairing": {
+    "title": "Telefon ve ortak yazar",
+    "sub": "Açarsan aynı ağdaki eşleştirdiğin cihazlar stüdyoya girebilir. Kapalıyken stüdyo yalnızca bu bilgisayarda çalışır.",
+    "noLan": "Bu bilgisayar şu an bir ağa bağlı görünmüyor.",
+    "newCode": "Eşleştirme kodu ver",
+    "code": "Eşleştirme kodu",
+    "codeHint": "Telefonda yukarıdaki adresi aç ve kodu gir. Kod bir kez kullanılır, 10 dakika geçerlidir.",
+    "trust": "Eşleştirilen cihaz projeleri görür, ajanlarla konuşur ve onay verebilir. Aynı ağdaki trafik şifreli değildir; bunu evde ya da atölyede kullan, kafe ağında kapalı tut.",
+    "remove": "Kaldır",
+    "pageTitle": "Atölyenin kapısı",
+    "pageBody": "Stüdyonun çalıştığı bilgisayarda Ayarlar → Telefon ve ortak yazar bölümünden eşleştirme kodu al ve buraya yaz.",
+    "pageWrong": "Kod yanlış ya da süresi dolmuş. Bilgisayardan yeni bir kod al.",
+    "pageButton": "İçeri gir"
   }
 }

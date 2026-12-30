@@ -18,4 +18,4 @@ COPY --from=derle --chown=node:node /app /app
 USER node
 VOLUME ["/app/data"]
 EXPOSE 3333
-CMD ["npx", "next", "start", "-p", "3333", "-H", "0.0.0.0"]
+CMD ["node", "scripts/sunucu.mjs", "--uretim"]

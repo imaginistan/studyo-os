@@ -9,6 +9,7 @@ import { useEffect, useState } from "react";
 import { api } from "@/components/studio/types";
 import { CREATORS_LINE } from "@/lib/credits";
 import { ImageEngineCard, McpPanel, type ImageInfo } from "./McpPanel";
+import { PhoneCard } from "./PhoneCard";
 import { EndpointCard, LightProfileCard, type EndpointInfo } from "./EndpointCard";
 
 type ProviderId = "custom" | "anthropic" | "openrouter" | "google" | "ollama";
@@ -102,6 +103,7 @@ export default function SettingsPanel({ onClose, variant = "modal" }: { onClose?
             </p>
           )}
 
+          {data.canEditKeys && <PhoneCard />}
           <EndpointCard info={data.endpoint} canEdit={data.canEditKeys} save={save} />
           <LightProfileCard profile={data.profile} model={data.lightModel} save={(p) => save(p).catch((er) => setError(er.message))} />
 

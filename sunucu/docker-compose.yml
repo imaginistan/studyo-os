@@ -6,6 +6,8 @@ services:
     restart: unless-stopped
     environment:
       - STUDYO_DATA_DIR=/app/data
+      # Uygulama dışarıya yalnızca parola soran Caddy üzerinden açılır; bu ayarı başka yerde kullanma
+      - STUDYO_VEKIL=1
       # Yapay zekâ: aynı makinede Ollama (profil "yapay-zeka") ya da .env'deki bulut anahtarları
       - OLLAMA_BASE_URL=${OLLAMA_BASE_URL:-http://ollama:11434}
       - OPENROUTER_API_KEY=${OPENROUTER_API_KEY:-}

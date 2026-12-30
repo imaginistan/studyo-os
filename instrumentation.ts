@@ -1,6 +1,8 @@
 /** Next.js sunucu açılış kancası: veritabanını hazırlar ve config/ dosyalarını yükler. */
 export async function register() {
   if (process.env.NEXT_RUNTIME !== "nodejs") return;
+  const { requireGate } = await import("./lib/studio/gate");
+  requireGate();
   const { bootstrap } = await import("./lib/bootstrap");
   const state = bootstrap();
   if (state.ok) {
