@@ -71,11 +71,11 @@ await writeFile(yol("index.html"), kok);
 
 // 3) Yönlendirme ve site haritası
 const v = JSON.parse(await readFile(yol("vercel.json"), "utf8"));
+// Vercel "/tr" kaynağını "/tr/" ile eşlemez; ikisi de ayrı ayrı yazılır
+const TURKCE_ATOLYE = ["/tr", "/tr/", "/uygulama", "/tr/uygulama"];
 v.redirects = [
-  { source: "/tr", destination: "/?lang=tr", permanent: false },
-  { source: "/uygulama", destination: "/?lang=tr", permanent: false },
-  { source: "/tr/uygulama", destination: "/?lang=tr", permanent: false },
-  ...(v.redirects ?? []).filter((r) => !["/tr", "/uygulama", "/tr/uygulama"].includes(r.source)),
+  ...TURKCE_ATOLYE.map((source) => ({ source, destination: "/?lang=tr", permanent: false })),
+  ...(v.redirects ?? []).filter((r) => !TURKCE_ATOLYE.includes(r.source)),
 ];
 await writeFile(yol("vercel.json"), JSON.stringify(v, null, 1) + "\n");
 
