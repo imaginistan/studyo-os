@@ -1,0 +1,331 @@
+<!--
+  Kanın İzinde — açılış (Sinema motoru örneği)
+  Kısıt kartı: "Yüz gösterme, yalnızca izi göster."
+  Tez: harita bir yerin kaydıdır. Antitez: kan bir bedenin kaydıdır. Sentez: iz haritayı yeniden yazar;
+  yer adları ancak iz oradan geçince el yazısıyla belirir.
+  Render: npx tsx scripts/sahne.ts lib/animation/ornekler/kanin-izinde-acilis.html
+-->
+<style>
+  #karart { position: fixed; inset: 0; background: #030201; opacity: 1; pointer-events: none; z-index: 2; }
+  #jenerik { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 3; pointer-events: none; }
+  #baslik { margin: 0; font-family: "Fraunces", serif; font-weight: 640; font-size: 132px; color: #efe2c8; letter-spacing: 0.4em; padding-left: 0.4em; opacity: 0; text-shadow: 0 0 40px rgba(180, 20, 26, 0.35), 0 2px 0 rgba(0, 0, 0, 0.6); font-variation-settings: "SOFT" 30, "WONK" 1, "opsz" 144; }
+  #cizgi { height: 3px; width: 0; margin-top: 26px; background: linear-gradient(90deg, rgba(150, 14, 20, 0), #b3141a 18%, #d1242b 50%, #b3141a 82%, rgba(150, 14, 20, 0)); box-shadow: 0 0 18px rgba(210, 30, 40, 0.7); }
+  #yazarlar { margin: 24px 0 0; font-family: "Space Grotesk", sans-serif; font-size: 26px; letter-spacing: 0.32em; color: #cdbfa6; opacity: 0; }
+</style>
+<div id="karart"></div>
+<div id="jenerik">
+  <h1 id="baslik">KANIN İZİNDE</h1>
+  <div id="cizgi"></div>
+  <p id="yazarlar">ESAT KAYA · AHMET ARGİŞ</p>
+</div>
+<script type="module">
+  import * as THREE from "three";
+  import { sinema, kagitDokusu, ahsapDokusu, canliDoku, murekkepIzi, murekkepLekesi, elYazisi, isikHuzmesi, tozParcaciklari, aralik, kolay, gurultu, egri, egriNoktasi, rastgele } from "atolye";
+
+  const EN = 1920, BOY = 1080, SURE = 17;
+  const s = sinema({ en: EN, boy: BOY, fov: 30, arkaPlan: 0x030201, odak: { uzaklik: 0.3, aciklik: 0.02, maks: 0.014 }, parilti: { guc: 0.32, yaricap: 0.7, esik: 0.9 }, gren: 0.075, vinyet: 0.55, kayma: 0.002, pozlama: 1.0 });
+  const { sahne, kamera } = s;
+
+  /* ---------- harita tuvali ---------- */
+  const TW = 2560, TH = 1440; // 1.6 × 0.9 kâğıt
+  const KW = 1.6, KD = 0.9;
+  const kagit = kagitDokusu({ en: TW, boy: TH, tohum: 4, renk: "#d8c49c" });
+  const harita = canliDoku(TW, TH);
+  const basili = document.createElement("canvas");
+  basili.width = TW;
+  basili.height = TH;
+
+  // İzin yolu ve yer adları (tuval pikseli)
+  const IZ = [[300, 1180], [460, 1120], [600, 1200], [760, 1080], [860, 940], [1040, 900], [1200, 840], [1400, 760], [1520, 660], [1700, 660], [1860, 560], [2000, 500], [2120, 480]];
+  const izEgri = egri(IZ, 24);
+  const ADLAR = [
+    { ad: "Değirmen", x: 640, y: 1290, aci: -3, p: 0.1 },
+    { ad: "Ölü Dere", x: 1050, y: 990, aci: -5, p: 0.36 },
+    { ad: "Çeşme başı", x: 1420, y: 850, aci: 2, p: 0.58 },
+    { ad: "Kuyu", x: 1960, y: 700, aci: 4, p: 0.995 },
+  ];
+  const ilerleme = (t) => kolay.inOut(aralik(t, 2.0, 11.6));
+
+  function basiliHarita() {
+    const g = basili.getContext("2d");
+    g.drawImage(kagit.canvas, 0, 0);
+    const r = rastgele(19);
+    const murekkep = "rgba(70,52,34,";
+    // ızgara
+    g.strokeStyle = murekkep + "0.10)";
+    g.lineWidth = 1.2;
+    for (let x = 160; x < TW; x += 240) { g.beginPath(); g.moveTo(x, 60); g.lineTo(x, TH - 60); g.stroke(); }
+    for (let y = 120; y < TH; y += 240) { g.beginPath(); g.moveTo(60, y); g.lineTo(TW - 60, y); g.stroke(); }
+    // eş yükselti eğrileri (iki tepe)
+    const tepe = (cx, cy, sx, sy, n, tohum) => {
+      for (let k = 0; k < n; k++) {
+        const o = 1 - k / (n + 0.6);
+        g.strokeStyle = murekkep + (0.18 + 0.12 * (k % 4 === 0)) + ")";
+        g.lineWidth = k % 4 === 0 ? 2.2 : 1.3;
+        g.beginPath();
+        for (let i = 0; i <= 120; i++) {
+          const a = (i / 120) * Math.PI * 2, ca = Math.cos(a), sa = Math.sin(a);
+          const d = 1 + 0.18 * (gurultu(3 + ca * 1.8 + sa * 1.1 + k * 0.08, tohum) - 0.5) * 2;
+          const x = cx + ca * sx * o * d, y = cy + sa * sy * o * d;
+          i ? g.lineTo(x, y) : g.moveTo(x, y);
+        }
+        g.stroke();
+      }
+    };
+    tepe(1780, 300, 420, 230, 11, 3);
+    tepe(520, 420, 300, 190, 8, 8);
+    // dere: çift çizgi, mavi-gri mürekkep
+    const dere = [[60, 360], [420, 440], [700, 300], [1000, 520], [1260, 980], [1560, 1040], [1900, 900], [2240, 860], [2560, 940]];
+    const de = egri(dere, 30);
+    for (const [w, c] of [[9, "rgba(86,112,124,0.35)"], [2.4, "rgba(60,86,100,0.75)"]]) {
+      g.strokeStyle = c;
+      g.lineWidth = w;
+      g.beginPath();
+      de.noktalar.forEach((p, i) => (i ? g.lineTo(p[0], p[1] + 7) : g.moveTo(p[0], p[1] + 7)));
+      g.stroke();
+      g.beginPath();
+      de.noktalar.forEach((p, i) => (i ? g.lineTo(p[0], p[1] - 7) : g.moveTo(p[0], p[1] - 7)));
+      g.stroke();
+    }
+    // eski yol: kesikli
+    g.setLineDash([22, 14]);
+    g.strokeStyle = murekkep + "0.55)";
+    g.lineWidth = 3;
+    g.beginPath();
+    [[-40, 1300], [400, 1220], [840, 1240], [1400, 1060], [1960, 1100], [2600, 960]].forEach((p, i) => (i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])));
+    g.stroke();
+    g.setLineDash([]);
+    // basılı yazılar
+    g.fillStyle = murekkep + "0.62)";
+    g.font = 'italic 400 34px "Fraunces"';
+    g.save(); g.translate(1530, 1085); g.rotate(-0.08); g.fillText("d e r e", 0, 0); g.restore();
+    g.save(); g.translate(1720, 1130); g.rotate(-0.07); g.fillText("e s k i   y o l", 0, 0); g.restore();
+    g.font = '600 30px "Fraunces"';
+    g.fillText("KOT 812", 1700, 310);
+    g.fillText("KOT 640", 470, 430);
+    // ölçek ve pusula
+    g.fillRect(140, TH - 150, 300, 6);
+    g.font = '400 26px "Fraunces"';
+    g.fillText("0", 132, TH - 170);
+    g.fillText("1 km", 410, TH - 170);
+    g.save();
+    g.translate(TW - 220, TH - 230);
+    g.strokeStyle = murekkep + "0.6)";
+    g.lineWidth = 2;
+    g.beginPath(); g.arc(0, 0, 90, 0, Math.PI * 2); g.stroke();
+    g.beginPath(); g.arc(0, 0, 70, 0, Math.PI * 2); g.stroke();
+    g.fillStyle = murekkep + "0.7)";
+    g.beginPath(); g.moveTo(0, -110); g.lineTo(14, 0); g.lineTo(0, 110); g.lineTo(-14, 0); g.closePath(); g.fill();
+    g.font = '600 30px "Fraunces"';
+    g.textAlign = "center";
+    g.fillText("K", 0, -122);
+    g.restore();
+    // başlık kartuşu
+    g.strokeStyle = murekkep + "0.5)";
+    g.lineWidth = 2;
+    g.strokeRect(90, 80, 520, 130);
+    g.strokeRect(100, 90, 500, 110);
+    g.font = '600 40px "Fraunces"';
+    g.fillStyle = murekkep + "0.7)";
+    g.fillText("PAFTA  N · 17", 130, 160);
+    // zaman lekeleri: basılı mürekkep biraz solmuş
+    g.globalCompositeOperation = "soft-light";
+    for (let i = 0; i < 40; i++) {
+      const x = r() * TW, y = r() * TH, rad = 60 + r() * 220;
+      const gr = g.createRadialGradient(x, y, 0, x, y, rad);
+      gr.addColorStop(0, "rgba(255,240,210,0.25)");
+      gr.addColorStop(1, "rgba(255,240,210,0)");
+      g.fillStyle = gr;
+      g.fillRect(x - rad, y - rad, rad * 2, rad * 2);
+    }
+    g.globalCompositeOperation = "source-over";
+  }
+
+  function haritaCiz(t) {
+    const g = harita.ctx;
+    g.drawImage(basili, 0, 0);
+    const p = ilerleme(t);
+    // yer adları: iz oradan geçince el yazısıyla
+    for (const a of ADLAR) {
+      const k = aralik(p, a.p, a.p + 0.07);
+      if (k <= 0) continue;
+      const nok = egriNoktasi(izEgri, a.p);
+      g.fillStyle = "rgba(38,24,16,0.9)";
+      g.beginPath();
+      g.arc(nok[0], nok[1], 11 * kolay.outBack(Math.min(1, k * 2)), 0, Math.PI * 2);
+      g.fill();
+      elYazisi(g, a.ad, a.x, a.y, { boyut: 78, ilerleme: k, aci: a.aci, renk: "rgba(34,22,14,0.92)" });
+    }
+    const iz = murekkepIzi(g, IZ, p, { genislik: 11, renk: [96, 8, 12], tohum: 4, damla: 110, titreme: 3, islak: 0.8 });
+    // son: kuyunun başında yayılan leke
+    const leke = kolay.out(aralik(t, 11.4, 14.2));
+    if (leke > 0) murekkepLekesi(g, 2120, 480, 150 * leke, { renk: [92, 8, 12], tohum: 13, puruz: 0.55 });
+    harita.guncelle();
+    return iz ? iz.uc : IZ[0];
+  }
+
+  /* ---------- kâğıt geometrisi ---------- */
+  const yukseklik = (x, z) => {
+    const kivrim = 0.045 * Math.pow(Math.max(0, (x - 0.55) / 0.25), 2) * Math.pow(Math.max(0, (z - 0.2) / 0.25), 1.5);
+    const kivrim2 = 0.025 * Math.pow(Math.max(0, (-x - 0.6) / 0.2), 2) * Math.pow(Math.max(0, (-z - 0.25) / 0.2), 1.5);
+    return 0.0075 + 0.0035 * Math.sin(x * 5.1 + z * 2.3) * Math.cos(z * 4.2 - x) + kivrim + kivrim2;
+  };
+  const kGeo = new THREE.PlaneGeometry(KW, KD, 320, 180);
+  kGeo.rotateX(-Math.PI / 2);
+  const pa = kGeo.attributes.position;
+  for (let i = 0; i < pa.count; i++) pa.setY(i, yukseklik(pa.getX(i), pa.getZ(i)));
+  kGeo.computeVertexNormals();
+  const kMat = new THREE.MeshStandardMaterial({ map: harita.doku, bumpMap: kagit.kabarti, bumpScale: 1.2, roughness: 0.9, metalness: 0 });
+  const kagitMesh = new THREE.Mesh(kGeo, kMat);
+  kagitMesh.castShadow = true;
+  kagitMesh.receiveShadow = true;
+  sahne.add(kagitMesh);
+  const dunya = ([px, py]) => {
+    const x = (px / TW - 0.5) * KW, z = (py / TH - 0.5) * KD;
+    return new THREE.Vector3(x, yukseklik(x, z) + 0.002, z);
+  };
+
+  /* ---------- masa, eşyalar ---------- */
+  const ahsap = ahsapDokusu({ tohum: 6 });
+  ahsap.doku.repeat.set(2.2, 2.2);
+  const masa = new THREE.Mesh(new THREE.PlaneGeometry(9, 9), new THREE.MeshStandardMaterial({ map: ahsap.doku, roughness: 0.5, metalness: 0.0 }));
+  masa.rotation.x = -Math.PI / 2;
+  masa.receiveShadow = true;
+  sahne.add(masa);
+
+  // kâğıdın altında eski bir fotoğraf (yüzsüz: yalnızca ufuk ve bir ağaç)
+  const foto = document.createElement("canvas");
+  foto.width = 900; foto.height = 640;
+  {
+    const g = foto.getContext("2d");
+    g.fillStyle = "#e9e0cc"; g.fillRect(0, 0, 900, 640);
+    const gr = g.createLinearGradient(0, 40, 0, 600);
+    gr.addColorStop(0, "#b9a07a"); gr.addColorStop(0.55, "#8d7452"); gr.addColorStop(1, "#4d3b26");
+    g.fillStyle = gr; g.fillRect(40, 40, 820, 560);
+    g.fillStyle = "#3a2c1c";
+    g.beginPath(); g.moveTo(40, 400); for (let x = 40; x <= 860; x += 20) g.lineTo(x, 390 - 40 * gurultu(x / 120, 2)); g.lineTo(860, 600); g.lineTo(40, 600); g.fill();
+    g.fillRect(610, 250, 10, 150);
+    g.beginPath(); g.arc(615, 240, 46, 0, Math.PI * 2); g.fill();
+    g.globalAlpha = 0.25; g.filter = "blur(2px)"; g.drawImage(foto, 0, 0); g.filter = "none"; g.globalAlpha = 1;
+  }
+  const fotoDoku = new THREE.CanvasTexture(foto);
+  fotoDoku.colorSpace = THREE.SRGBColorSpace;
+  const fotoMesh = new THREE.Mesh(new THREE.PlaneGeometry(0.36, 0.256), new THREE.MeshStandardMaterial({ map: fotoDoku, roughness: 0.35 }));
+  fotoMesh.rotation.x = -Math.PI / 2;
+  fotoMesh.rotation.z = 0.35;
+  fotoMesh.position.set(-0.86, 0.0012, -0.38);
+  fotoMesh.castShadow = fotoMesh.receiveShadow = true;
+  sahne.add(fotoMesh);
+
+  // dolma kalem
+  const kalem = new THREE.Group();
+  const lake = new THREE.MeshPhysicalMaterial({ color: 0x0b0908, roughness: 0.18, clearcoat: 1, clearcoatRoughness: 0.08 });
+  const pirinc = new THREE.MeshStandardMaterial({ color: 0xc9a25c, roughness: 0.28, metalness: 1 });
+  const govde = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.24, 48), lake);
+  const kapak = new THREE.Mesh(new THREE.CylinderGeometry(0.0118, 0.0118, 0.11, 48), lake);
+  kapak.position.y = 0.17;
+  const halka = new THREE.Mesh(new THREE.CylinderGeometry(0.0122, 0.0122, 0.008, 48), pirinc);
+  halka.position.y = 0.118;
+  const klips = new THREE.Mesh(new THREE.BoxGeometry(0.003, 0.08, 0.004), pirinc);
+  klips.position.set(0.012, 0.18, 0);
+  const uc = new THREE.Mesh(new THREE.ConeGeometry(0.011, 0.04, 48), lake);
+  uc.position.y = -0.14;
+  uc.rotation.x = Math.PI;
+  kalem.add(govde, kapak, halka, klips, uc);
+  kalem.traverse((o) => (o.castShadow = o.receiveShadow = true));
+  kalem.rotation.set(Math.PI / 2, 0, -1.05);
+  kalem.position.set(0.66, 0.0125, 0.36);
+  sahne.add(kalem);
+
+  /* ---------- ışık ---------- */
+  const LAMBA = [0.42, 1.7, -0.45], HEDEF = [0.12, 0, 0.02];
+  const spot = new THREE.SpotLight(0xffd6a8, 11, 0, 0.44, 0.8, 1.6);
+  spot.position.set(...LAMBA);
+  spot.target.position.set(...HEDEF);
+  spot.castShadow = true;
+  spot.shadow.mapSize.set(2048, 2048);
+  spot.shadow.bias = -0.0003;
+  spot.shadow.radius = 5;
+  spot.shadow.camera.near = 0.5;
+  spot.shadow.camera.far = 4;
+  sahne.add(spot, spot.target);
+  const dolgu = new THREE.HemisphereLight(0x6f7f9a, 0x140b06, 0.12);
+  sahne.add(dolgu);
+  const yaricap = Math.tan(0.44) * Math.hypot(LAMBA[0] - HEDEF[0], LAMBA[1] - HEDEF[1], LAMBA[2] - HEDEF[2]);
+  const huzme = isikHuzmesi({ tepe: LAMBA, hedef: HEDEF, yaricap: yaricap * 1.05, renk: 0xffc985, yogunluk: 0.05 });
+  sahne.add(huzme);
+  const toz = tozParcaciklari({ sayi: 1100, kutu: [[-0.7, 0.01, -0.9], [1.0, 1.5, 0.7]], huzme: { tepe: LAMBA, hedef: HEDEF, yaricap }, boyut: 0.0055, tohum: 21 });
+  sahne.add(toz);
+
+  /* ---------- kamera ---------- */
+  const izBasi = (t) => dunya(egriNoktasi(izEgri, ilerleme(t)));
+  function kameraKur(t) {
+    // takip: izin başını biraz gecikmeyle izle (deterministik: geçmiş birkaç anın ortalaması)
+    const hedef = new THREE.Vector3();
+    for (let k = 0; k < 6; k++) hedef.add(izBasi(Math.max(0, t - k * 0.09)));
+    hedef.multiplyScalar(1 / 6);
+    const yakin = aralik(t, 0, 2.4);
+    const aci = -0.95 + 0.5 * aralik(t, 0, 12) + 0.04 * Math.sin(t * 0.6);
+    const uz = 0.36 - 0.12 * kolay.out(yakin);
+    const takip = new THREE.Vector3(hedef.x + Math.sin(aci) * uz, hedef.y + 0.13 + 0.06 * (1 - yakin) + 0.012 * Math.sin(t * 0.37), hedef.z + Math.cos(aci) * uz);
+    const bakis = hedef.clone().add(new THREE.Vector3(0.02, 0, -0.01));
+    // vinç: tepeden geniş plan
+    const k = kolay.inOut(aralik(t, 11.0, 14.2));
+    const genisPos = new THREE.Vector3(0.1, 1.32, 0.78);
+    const genisBak = new THREE.Vector3(0.08, 0, 0.0);
+    kamera.position.copy(takip.lerp(genisPos, k));
+    // elde çekim hissi
+    kamera.position.x += (gurultu(t * 1.7, 3) - 0.5) * 0.0025 * (1 - k);
+    kamera.position.y += (gurultu(t * 1.5, 5) - 0.5) * 0.0018 * (1 - k);
+    const bak = bakis.lerp(genisBak, k);
+    kamera.lookAt(bak);
+    kamera.fov = 30 + 6 * k;
+    kamera.updateProjectionMatrix();
+    s.odakla(kamera.position.distanceTo(hedef.clone().lerp(genisBak, k)), 0.022 * (1 - k) + 0.0015 * k);
+  }
+
+  /* ---------- jenerik ---------- */
+  const $ = (id) => document.getElementById(id);
+  function jenerik(t) {
+    const giris = 1 - aralik(t, 0, 1.4);
+    const cikis = aralik(t, SURE - 1.3, SURE);
+    const kararti = Math.max(giris, 0.72 * kolay.inOut(aralik(t, 12.6, 14.2)), cikis);
+    $("karart").style.opacity = kararti.toFixed(3);
+    const b = kolay.out(aralik(t, 13.2, 15.0));
+    $("baslik").style.opacity = (b * (1 - cikis)).toFixed(3);
+    $("baslik").style.letterSpacing = `${(0.42 - 0.28 * b).toFixed(3)}em`;
+    $("baslik").style.paddingLeft = `${(0.42 - 0.28 * b).toFixed(3)}em`;
+    $("baslik").style.filter = `blur(${(14 * (1 - b)).toFixed(2)}px)`;
+    $("cizgi").style.width = `${Math.round(560 * kolay.out(aralik(t, 14.0, 15.2)))}px`;
+    $("cizgi").style.opacity = (1 - cikis).toFixed(3);
+    $("yazarlar").style.opacity = (kolay.out(aralik(t, 14.6, 15.6)) * (1 - cikis)).toFixed(3);
+  }
+
+  Sahne.kur({
+    baslik: "Kanın İzinde — açılış",
+    not: "Kısıt: Yüz gösterme, yalnızca izi göster. İz haritayı yeniden yazar; yer adları iz geçince belirir.",
+    sure: SURE,
+    fps: 24,
+    en: EN,
+    boy: BOY,
+    ses: { bed: "brown", bedLevel: 0.08, heartbeat: 54, heartbeatFrom: 2.2 },
+    hazirla() {
+      basiliHarita();
+    },
+    ciz(t) {
+      haritaCiz(t);
+      kameraKur(t);
+      spot.intensity = 11 * (1 - 0.1 * gurultu(t * 7, 2) - 0.05 * gurultu(t * 23, 9));
+      huzme.userData.guncelle(t, 0.05 * (spot.intensity / 11));
+      toz.userData.guncelle(t, BOY);
+      jenerik(t);
+      s.ciz(t);
+    },
+    boyut(w, h) {
+      s.boyut(w, h);
+      toz.userData.guncelle(0, h);
+      document.documentElement.style.fontSize = `${(h / 1080) * 16}px`;
+      document.body.style.zoom = String(h / 1080);
+    },
+  });
+</script>

@@ -1,0 +1,69 @@
+{
+  "title": "Kanın İzinde — açılış",
+  "durSec": 16,
+  "fps": 24,
+  "aspect": "16:9",
+  "background": "#0d0a08",
+  "fadeIn": 1.2,
+  "fadeOut": 1.4,
+  "note": "Kısıt: 'Yüz gösterme, yalnızca izi göster.' Tez: harita bir yerin kaydıdır. Antitez: kan bir bedenin kaydıdır. Sentez: iz, haritayı yeniden yazar; yer adları iz geçtikçe belirir.",
+  "camera": {
+    "x": [[0, -300], [2, -300], [12, 300, "inOut"], [14.2, 0, "inOut"]],
+    "y": [[0, 150], [2, 150], [12, -110, "inOut"], [14.2, 0, "inOut"]],
+    "zoom": [[0, 1.42], [12, 1.25, "inOut"], [14.2, 1, "inOut"]],
+    "rotate": [[0, -1.5], [14.2, 0, "inOut"]]
+  },
+  "sound": { "bed": "brown", "bedLevel": 0.1, "heartbeat": 56, "heartbeatFrom": 2.2 },
+  "layers": [
+    {
+      "type": "group",
+      "id": "kagit",
+      "x": 640,
+      "y": 360,
+      "rotate": -1.2,
+      "children": [
+        { "type": "rect", "w": 1820, "h": 1080, "rx": 6, "fill": "#d6c39c" },
+        { "type": "ink", "x": -520, "y": -260, "radius": 190, "rough": 0.6, "color": "#b89f72", "opacity": 0.45, "wobble": 0, "seed": 21 },
+        { "type": "ink", "x": 480, "y": 300, "radius": 240, "rough": 0.7, "color": "#bfa679", "opacity": 0.35, "wobble": 0, "seed": 33 },
+        { "type": "ink", "x": 90, "y": -60, "radius": 140, "rough": 0.5, "color": "#c4ab80", "opacity": 0.3, "wobble": 0, "seed": 8 }
+      ]
+    },
+    { "type": "path", "id": "dere", "d": "M 60 200 C 300 260 380 120 560 220 S 820 520 1000 470 S 1250 380 1420 420", "stroke": "#5f7a86", "strokeWidth": 3, "opacity": 0.55, "draw": [[0, 0], [4.5, 1, "out"]] },
+    { "type": "path", "id": "yol", "d": "M -80 640 L 200 590 L 420 600 L 700 520 L 980 540 L 1360 470", "stroke": "#7b6a52", "strokeWidth": 1.6, "opacity": 0.6, "draw": [[0.5, 0], [6, 1, "out"]] },
+    { "type": "path", "id": "tepe", "d": "M 820 120 C 900 60 1040 70 1110 130 C 1160 180 1080 220 980 210 C 880 200 760 180 820 120 Z", "stroke": "#8a775a", "strokeWidth": 1.2, "opacity": 0.5, "draw": [[1, 0], [5, 1, "out"]] },
+    { "type": "path", "id": "tepe2", "d": "M 860 130 C 920 95 1020 100 1065 140 C 1090 170 1040 190 975 185 C 900 178 820 165 860 130 Z", "stroke": "#8a775a", "strokeWidth": 1, "opacity": 0.4, "draw": [[1.4, 0], [5.4, 1, "out"]] },
+
+    { "type": "circle", "x": 300, "y": 600, "r": [[3.1, 0], [3.6, 6, "outBack"]], "fill": "#2b1e15" },
+    { "type": "text", "x": 300, "y": 640, "text": "Değirmen", "font": "hand", "size": 34, "fill": "#2b1e15", "typewriter": [[3.4, 0], [4.3, 1]] },
+    { "type": "circle", "x": 520, "y": 450, "r": [[5.2, 0], [5.8, 6, "outBack"]], "fill": "#2b1e15" },
+    { "type": "text", "x": 520, "y": 490, "text": "Ölü Dere", "font": "hand", "size": 34, "fill": "#2b1e15", "rotate": -4, "typewriter": [[5.6, 0], [6.5, 1]] },
+    { "type": "circle", "x": 700, "y": 380, "r": [[7.2, 0], [7.8, 6, "outBack"]], "fill": "#2b1e15" },
+    { "type": "text", "x": 700, "y": 420, "text": "Çeşme başı", "font": "hand", "size": 34, "fill": "#2b1e15", "typewriter": [[7.6, 0], [8.7, 1]] },
+    { "type": "circle", "x": 1060, "y": 240, "r": [[10.6, 0], [11.2, 7, "outBack"]], "fill": "#2b1e15" },
+
+    {
+      "type": "trail",
+      "id": "iz",
+      "points": [[150, 590], [230, 560], [300, 600], [380, 540], [430, 470], [520, 450], [600, 420], [700, 380], [760, 330], [850, 330], [930, 280], [1000, 250], [1060, 240]],
+      "width": 4.5,
+      "color": "#8e1014",
+      "draw": [[2, 0], [11.6, 1, "inOut"]],
+      "drops": 70,
+      "jitter": 1.6,
+      "seed": 4
+    },
+    { "type": "ink", "x": 1060, "y": 240, "radius": [[11.4, 0], [13.8, 62, "out"]], "rough": 0.55, "color": "#7d0d11", "wobble": 0.5, "seed": 13 },
+    { "type": "text", "x": 1075, "y": 345, "text": "Kuyu", "font": "hand", "size": 38, "fill": "#2b1e15", "rotate": 3, "typewriter": [[11, 0], [11.6, 1]] },
+
+    { "type": "lightCone", "depth": 0.6, "from": [760, -120], "to": [660, 380], "spread": 430, "color": "#ffd29a", "intensity": 0.3, "flicker": 0.3, "blend": "screen" },
+    { "type": "dust", "depth": 0.8, "count": 140, "area": [220, -60, 900, 760], "color": "#f6e3bd", "size": [0.7, 2.2], "drift": [5, -7], "opacity": 0.7 },
+
+    { "type": "rect", "depth": 0, "x": 640, "y": 360, "w": 1280, "h": 720, "fill": "#0d0a08", "opacity": [[12, 0], [13.6, 0.78, "inOut"]] },
+    { "type": "text", "depth": 0, "x": 640, "y": 380, "text": "KANIN İZİNDE", "font": "serif", "size": 92, "weight": 600, "fill": "#efe3cc", "letterSpacing": [[12.6, 26], [15, 10, "out"]], "typewriter": [[12.6, 0], [13.9, 1]] },
+    { "type": "rect", "depth": 0, "x": 640, "y": 418, "w": [[13.6, 0], [14.6, 210, "out"]], "h": 3, "fill": "#b3141a" },
+    { "type": "text", "depth": 0, "x": 640, "y": 456, "text": "Esat Kaya · Ahmet Argiş", "font": "sans", "size": 22, "fill": "#cdbfa6", "letterSpacing": 3, "start": 14, "fadeIn": 0.8 },
+
+    { "type": "vignette", "depth": 0, "strength": 0.8 },
+    { "type": "grain", "depth": 0, "amount": 0.12 }
+  ]
+}

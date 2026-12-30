@@ -5,9 +5,9 @@ import { body, handle } from "@/lib/studio/http";
 const Input = z
   .object({
     projectId: z.string().min(1),
-    /** image (varsayılan) · voice · music · video · film (kurgu) */
-    kind: z.enum(["image", "voice", "music", "video", "film"]).default("image"),
-    prompt: z.string().trim().max(6000).optional(),
+    /** image (varsayılan) · voice · music · video · scene (Kod Sahnesi) · film (kurgu) */
+    kind: z.enum(["image", "voice", "music", "video", "scene", "film"]).default("image"),
+    prompt: z.string().trim().max(60000).optional(),
     messageId: z.string().optional(),
     index: z.number().int().min(0).max(1).optional(),
     /** Ücretli Hero API (Higgsfield ya da fal.ai) — her zaman önce Onay Merkezi */

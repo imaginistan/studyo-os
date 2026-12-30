@@ -38,6 +38,9 @@ Stüdyo OS şu açık kaynak paketleri kullanır; her biri kendi lisansıyla da�
 | @modelcontextprotocol/sdk | MIT |
 | better-sqlite3, drizzle-orm | MIT, Apache-2.0 |
 | zod, undici | MIT |
+| @resvg/resvg-js (Kod Sahnesi yedek motoru) | MPL-2.0 |
+| playwright-core (Kod Sahnesi sinema motoru) | Apache-2.0 |
+| Fraunces, Caveat, Space Grotesk yazı tipleri (`lib/animation/fonts/`) | SIL Open Font License 1.1 |
 | @gradio/client | ISC |
 | msedge-tts | MIT |
 | Tailwind CSS | MIT |
