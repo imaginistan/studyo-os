@@ -32,3 +32,6 @@ MOZILLA_LOI_DRAFT.md
 # Sunucu kurulumu: parola özeti ve sunucu verisi depoya girmez
 sunucu/.env
 sunucu/veri/
+
+# Tarayıcı atölyesi derleme çıktısı
+tarayici/cikti/

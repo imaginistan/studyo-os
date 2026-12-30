@@ -1,0 +1,37 @@
+{
+  "odalar": {
+    "council": "Upstairs: Creative Council",
+    "writers": "Room 1: Screenwriting & Literature",
+    "visuals": "Room 2: Animation, Visual Art & Cinema",
+    "magazine": "Room 3: Culture Magazine & Publishing Desk",
+    "audio_post": "Room 4: Music, Sound & Post-production",
+    "production": "Room 5: Production & Planning",
+    "service": "Room 6: Technical Service & Security"
+  },
+  "ajanlar": {
+    "director": ["Chief Director", "General manager & creative orchestrator"],
+    "philosopher_critic": ["Critical Thought & Philosophy Adviser", "Intellectual depth & critique of the system"],
+    "producer_gatekeeper": ["Producer (Gatekeeper)", "Balances rhythm, budget and perfectionism"],
+    "continuity_supervisor": ["Continuity Supervisor", "World, character and consistency"],
+    "head_writer": ["Head Writer", "Story architecture & treatment"],
+    "dialogue_doctor": ["Dialogue & Subtext Writer", "Spoken language, rhythm and irony"],
+    "short_form_writer": ["Short-Form Fiction Writer", "Short films & mini-series for social video"],
+    "researcher": ["Researcher & Archivist", "Social, historical and technical research"],
+    "art_director": ["Art Director", "Visual language, palette and set design"],
+    "character_designer": ["Character & World Designer", "Turnaround sheets & reference"],
+    "dop": ["Director of Photography", "Camera, lens, framing & shot list"],
+    "gaffer_lighting": ["Gaffer", "Lighting plan and mood"],
+    "storyboard_animator": ["Storyboard & Animation Director", "Frame-by-frame storyboard and animatic"],
+    "magazine_editor_in_chief": ["Editor-in-Chief", "Culture magazine & publishing"],
+    "essay_editor": ["Essay & Feature Editor", "Literary editing & curation"],
+    "layout_designer": ["Layout & Cover Designer", "Magazine layout, posters, typography"],
+    "distribution_strategist": ["Distribution & Community Strategist", "Festivals, social media, independent audiences"],
+    "composer": ["Film Composer", "Themes and leitmotifs"],
+    "sound_designer": ["Sound Designer", "Ambience, foley and voice"],
+    "editor": ["Film Editor", "Rhythm, animatic, subtitles, final package"],
+    "colorist": ["Colourist", "LUTs, colour transitions, cinematic texture"],
+    "first_ad": ["1st Assistant Director", "Script breakdown & schedule"],
+    "tech_support": ["Technical Service Chief", "Models and system health"],
+    "security_auditor": ["Security Auditor", "Keys, permissions & privacy"]
+  }
+}
