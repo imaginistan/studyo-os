@@ -1,0 +1,33 @@
+/* 3D etiketlerinin kullandığı Tailwind sınıfları. Sıfırlama (preflight) yok: site stilleri bozulmasın. */
+@layer theme, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+@source "../components/studio-3d/Atolye3D.tsx";
+@source "../components/studio/RoomTag.tsx";
+
+@theme inline {
+  --color-panel: var(--ui-panel);
+  --color-ink: var(--ui-ink);
+  --color-ink-muted: var(--ui-ink-muted);
+  --color-ochre: var(--ui-ochre);
+  --font-serif: Fraunces, Georgia, serif;
+  --radius-md: var(--radius-ui-md);
+}
+
+.atolye3d { font-family: var(--grotesk); line-height: 1.45; }
+.atolye3d .animate-nefes { animation: nefes 1.6s ease-in-out infinite; }
+.atolye3d .font-hand { font-family: Caveat, "Segoe Print", cursive; }
+.atolye3d .room-tag {
+  background: linear-gradient(180deg, #f3e8cc 0%, #ece0c0 100%);
+  clip-path: polygon(2% 0, 98% 4%, 100% 50%, 98% 96%, 1% 100%, 0 50%);
+}
+.atolye3d .balon::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -5px;
+  width: 9px;
+  height: 9px;
+  transform: translateX(-50%) rotate(45deg);
+  background: inherit;
+}

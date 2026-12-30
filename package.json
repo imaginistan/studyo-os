@@ -18,6 +18,7 @@
     "start": "next start -p 3333",
     "lint": "tsc --noEmit",
     "test": "tsx --test tests/*.test.ts",
+    "tarayici": "node tarayici/derle.mjs",
     "db:generate": "drizzle-kit generate",
     "db:init": "tsx scripts/db-init.ts"
   },
@@ -52,6 +53,8 @@
     "@types/react-dom": "^19.2.0",
     "@types/three": "^0.187.0",
     "drizzle-kit": "^0.31.11",
+    "esbuild": "^0.25.12",
+    "postcss": "^8.5.35",
     "tailwindcss": "^4.3.5",
     "tsx": "^4.23.16",
     "typescript": "^5.9.3"
